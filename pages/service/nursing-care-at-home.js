@@ -883,6 +883,8 @@ export default function Home({ relatedPosts = [] }) {
                 </div>
             </div> */}
 
+
+
             <div class="video-area pb-100 pt-50">
                 <div class="container">
                     <div class="row">
@@ -944,6 +946,8 @@ export default function Home({ relatedPosts = [] }) {
                     </div>
                 </div>
             </div>
+            {/* <!-- related blog slider --> */}
+            <RelatedBlogs posts={relatedPosts} />
 
             <div class="cta-area">
                 <div class="container">
@@ -1068,8 +1072,7 @@ export default function Home({ relatedPosts = [] }) {
             </div>
             {/* <!-- faq area end --> */}
 
-            {/* <!-- related blog slider --> */}
-            <RelatedBlogs posts={relatedPosts} />
+
 
 
 

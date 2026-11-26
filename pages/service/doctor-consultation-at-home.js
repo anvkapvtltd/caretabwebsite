@@ -678,6 +678,9 @@ export default function DoctorConsultationatHome({ relatedPosts = [] }) {
                 </div>
             </div>
 
+            {/* <!-- related blog slider --> */}
+            <RelatedBlogs posts={relatedPosts} />
+
             <div class="cta-area">
                 <div class="container">
                     <div class="cta-wrap rounded-5 w-100">
@@ -759,8 +762,7 @@ export default function DoctorConsultationatHome({ relatedPosts = [] }) {
             </div>
             {/* <!-- faq area end --> */}
 
-            {/* <!-- related blog slider --> */}
-            <RelatedBlogs posts={relatedPosts} />
+
 
 
 

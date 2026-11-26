@@ -23,7 +23,7 @@ export default function RelatedBlogs({ posts = [] }) {
     };
 
     return (
-        <div className="blog-area py-20 related-blog-slider">
+        <div className="blog-area py-20 related-blog-slider mb-10">
             <div className="container">
                 <div className="row">
                     <div className="col-lg-6 mx-auto">

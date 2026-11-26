@@ -144,39 +144,18 @@ export default function Home() {
 
    const [modalOpen, setModalOpen] = React.useState(false);
 
+    // Testimonial slider (desktop): ek baar me 2 card
     var settings = {
     dots: true,
-    infinite: false,
+    arrows: false,
+    infinite: true,
     speed: 500,
     slidesToShow: 2,
     slidesToScroll: 1,
     initialSlide: 0,
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 2,
-          slidesToScroll: 1,
-          infinite: true,
-          dots: true
-        }
-      },
-      {
-        breakpoint: 600,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
-          initialSlide: 2
-        }
-      },
-      {
-        breakpoint: 480,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1
-        }
-      }
-    ]
+    autoplay: true,
+    autoplaySpeed: 3000,
+    pauseOnHover: true
   };
 
        var settings2 = {
@@ -1064,7 +1043,7 @@ export default function Home() {
         </div> */}
 
         {/* <!-- testimonial-area --> */}
-        <div class="testimonial-area testimonial-bg pt-40 pb-20">
+        <div class="testimonial-area testimonial-bg pt-40 pb-20 testimonial-same-slider">
             <div class="container">
                 <div class="row align-items-center">
                     <div class="col-lg-3">
@@ -1201,6 +1180,66 @@ export default function Home() {
                     </div>
                 </div>
             </div>
+            <style jsx global>{`
+                /* Sab testimonial cards same width + same height */
+                .testimonial-same-slider .slick-track {
+                    display: flex !important;
+                }
+                .testimonial-same-slider .slick-slide {
+                    height: auto !important;
+                    display: flex !important;
+                }
+                .testimonial-same-slider .slick-slide > div {
+                    display: flex;
+                    width: 100%;
+                }
+                .testimonial-same-slider .testimonial-item {
+                    display: flex !important;
+                    flex-direction: column;
+                    width: 100%;
+                }
+                .testimonial-same-slider .testimonial-quote {
+                    flex: 1;
+                }
+
+                /* Dots - Related Blogs slider jaise */
+                .testimonial-same-slider .slick-dots {
+                    position: static;
+                    display: flex !important;
+                    justify-content: center;
+                    align-items: center;
+                    gap: 8px;
+                    margin: 20px 0 0;
+                    padding: 0;
+                }
+                .testimonial-same-slider .slick-dots li {
+                    width: auto;
+                    height: auto;
+                    margin: 0;
+                    padding: 0;
+                }
+                .testimonial-same-slider .slick-dots li button {
+                    display: block;
+                    width: 10px;
+                    height: 10px;
+                    padding: 0;
+                    margin: 0;
+                    border: 0;
+                    border-radius: 50%;
+                    background: #cfd8e3;
+                    font-size: 0;
+                    transition: all 0.3s ease;
+                }
+                .testimonial-same-slider .slick-dots li button:before {
+                    display: none;
+                    content: none;
+                }
+                .testimonial-same-slider .slick-dots li.slick-active button {
+                    width: 28px;
+                    border-radius: 10px;
+                    background: #e31e24;
+                }
+            `}</style>
         </div>
         {/* <!-- testimonial-area end --> */}
         {/* <!-- quote area end --> */}
