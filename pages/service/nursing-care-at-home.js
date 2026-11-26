@@ -7,13 +7,77 @@ import Slider from "react-slick";
 import { useState } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import Link from 'next/link'
+import RelatedBlogs from "@/components/RelatedBlogs"
 
 
 
 
 
 
-export default function Home() {
+// WordPress category slug (isi category ke saare blogs yaha dikhenge)
+const SERVICE_CATEGORY_SLUG = "nursing-care-at-home"
+
+export async function getServerSideProps({ res: serverRes }) {
+    // Browser/CDN is page ko cache na kare
+    serverRes.setHeader("Cache-Control", "no-store, max-age=0")
+
+    const API = "https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&per_page=100"
+    const options = {
+        cache: "no-store",
+        headers: {
+            Accept: "application/json",
+            "User-Agent": "Next.js Server",
+        },
+    }
+
+    try {
+        // Page 1 fetch karo, total pages header se pata karo
+        const firstRes = await fetch(`${API}&page=1`, options)
+        const firstPosts = await firstRes.json()
+        const totalPages = Number(firstRes.headers.get("X-WP-TotalPages")) || 1
+
+        // Baaki pages ek saath (parallel) fetch karo -> ek hi baar me saare blogs
+        const restPages = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, i) =>
+                fetch(`${API}&page=${i + 2}`, options)
+                    .then((r) => r.json())
+                    .catch(() => [])
+            )
+        )
+
+        const allPosts = [firstPosts, ...restPages].flatMap((p) => (Array.isArray(p) ? p : []))
+
+        // Service se Blogs filter karo
+        const relatedPosts = allPosts
+            .filter((post) =>
+                (post?._embedded?.["wp:term"] || [])
+                    .flat()
+                    .some((t) => t?.taxonomy === "category" && t?.slug === SERVICE_CATEGORY_SLUG)
+            )
+            // Sirf zaroori fields bhejo taaki page ka payload halka rahe
+            .map((post) => ({
+                id: post.id,
+                slug: post.slug,
+                date: post.date,
+                title: post?.title?.rendered || "",
+                excerpt: post?.excerpt?.rendered || "",
+                image: post?.yoast_head_json?.og_image?.[0]?.url || "/placeholder.jpg",
+                author: post?.yoast_head_json?.author || "",
+            }))
+
+        return {
+            props: { relatedPosts },
+        }
+    } catch (error) {
+        return {
+            props: { relatedPosts: [] },
+        }
+    }
+}
+
+
+
+export default function Home({ relatedPosts = [] }) {
     const [selectedService, setSelectedService] = useState(''); // Initial empty selection
 
     const registerUser = async event => {
@@ -207,8 +271,8 @@ export default function Home() {
                 <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.6.0/slick.min.css" />
                 <link rel="stylesheet" href="/assets/css/nursing-care.css" />
                 <script type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: `
+                    dangerouslySetInnerHTML={{
+                        __html: `
               {
   "@context": "https://schema.org",
   "@graph": [
@@ -302,8 +366,8 @@ export default function Home() {
 }
 
           `,
-            }}
-          />
+                    }}
+                />
             </Head>
 
 
@@ -320,7 +384,7 @@ export default function Home() {
                                         </h6> */}
 
                                         <h1 className="hero-title wow fadeInRight" data-delay=".50s">
-                                             Skilled Nursing, <br></br>Right at Your Doorstep 
+                                            Skilled Nursing, <br></br>Right at Your Doorstep
                                         </h1>
 
                                         <div className="hero-btn wow fadeInUp" data-delay="1s">
@@ -368,7 +432,7 @@ export default function Home() {
                                                     <div class="form-group">
                                                         <div class="form-icon servicesl">
                                                             <i class="far fa-pencil"></i>
-                                                            <select class="form-control" name="service" id="service" className="service" required>                                                                
+                                                            <select class="form-control" name="service" id="service" className="service" required>
                                                                 <option value="Nursing Care At Home" selected>Nursing Care At Home</option>
                                                                 <option value="Doctor Consultation at Home">Doctor Consultation at Home</option>
                                                                 <option value="Physiotherapy at Home">Physiotherapy at Home</option>
@@ -413,7 +477,7 @@ export default function Home() {
                             <div class="video-info wow fadeInUp" data-wow-delay=".25s">
                                 <div class="site-heading mb-0">
                                     <h2 class="site-title">Heal Better at Home with <span>Skilled Nursing</span> Support</h2>                                    <p className="text-justify">
-                                        Why spend hours in the hospital when expert nursing care can come to you at home? At CareTAB.ai, our certified and compassionate nurses deliver hospital-quality support in the comfort of your home, helping you to heal faster, manage conditions better, and live with dignity. 
+                                        Why spend hours in the hospital when expert nursing care can come to you at home? At CareTAB.ai, our certified and compassionate nurses deliver hospital-quality support in the comfort of your home, helping you to heal faster, manage conditions better, and live with dignity.
                                     </p>
                                 </div>
                                 <a href="tel:+91-7891-444-333" class="theme-btn mt-30">Call for Care <i class="fas fa-arrow-right"></i></a>
@@ -504,10 +568,10 @@ export default function Home() {
                 <div class="container">
                     <div className="row">
                         <div className="col-sm-6">
-                            <div class="site-heading mb-0">                                
+                            <div class="site-heading mb-0">
                                 <h2 class="site-title">Long Term <span>Nursing Care</span> @ Home</h2>
                                 <p>
-                                    Designed for patients who require continuous medical assistance and monitoring over an extended period. This includes: 
+                                    Designed for patients who require continuous medical assistance and monitoring over an extended period. This includes:
                                 </p>
                             </div>
                         </div>
@@ -592,7 +656,7 @@ export default function Home() {
                                                             <h3>Post-Surgical & Discharge <br></br>Nursing Care </h3>
                                                         </div>
                                                     </div>
-                                                </div>                                                
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -612,7 +676,7 @@ export default function Home() {
                                                         </div>
                                                     </div>
                                                 </div>
-                                                
+
                                             </div>
                                         </div>
                                     </div>
@@ -681,7 +745,7 @@ export default function Home() {
                                                         </div>
                                                     </div>
                                                 </div>
-                                       
+
                                             </div>
                                         </div>
                                     </div>
@@ -822,9 +886,9 @@ export default function Home() {
             <div class="video-area pb-100 pt-50">
                 <div class="container">
                     <div class="row">
-                        
+
                         <div class="col-lg-6 whycaretbx">
-                           
+
                         </div>
 
                         <div class="col-lg-6 whycaretb">
@@ -835,46 +899,46 @@ export default function Home() {
                                         At CareTAB.ai, our nurses and Caregivers are more than healthcare providers—they are trusted companions in your recovery journey. Each nurse undergoes:
                                     </p>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Rigorous training & skill assessment</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Background verification for safety</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Empathy-driven care with cultural sensitivity</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Under 24/7 supervision from the Medical command center, run by doctors</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Engagement and updation of the treating doctor at regular intervals</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Hospital standard medical protocol-based care and quality</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Customised care plan for each individual after a detailed health assessment by the doctor and the Nursing staff</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Daily virtual round by the Nurse and guided by the Medical Officer</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Follow the NABH standard of care at home</p>
-                                            </li>                                            
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Rigorous training & skill assessment</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Background verification for safety</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Empathy-driven care with cultural sensitivity</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Under 24/7 supervision from the Medical command center, run by doctors</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Engagement and updation of the treating doctor at regular intervals</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Hospital standard medical protocol-based care and quality</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Customised care plan for each individual after a detailed health assessment by the doctor and the Nursing staff</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Daily virtual round by the Nurse and guided by the Medical Officer</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Follow the NABH standard of care at home</p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -882,127 +946,130 @@ export default function Home() {
             </div>
 
             <div class="cta-area">
-            <div class="container">
-                <div class="cta-wrap rounded-5 w-100">
-                    <div class="col-lg-7 mx-auto">
-                        <div class="cta-content">
-                            <h2>Professional Nursing Care, Anytime, <br></br>Right at Your Home!</h2>
-                            <p>
-                                Get the right care, at the right time, in the right place, your home.
-                            </p>
-                            <a href="#" class="theme-btn">Book online to schedule a CareTAB.ai<i class="fas fa-arrow-right"></i></a>
+                <div class="container">
+                    <div class="cta-wrap rounded-5 w-100">
+                        <div class="col-lg-7 mx-auto">
+                            <div class="cta-content">
+                                <h2>Professional Nursing Care, Anytime, <br></br>Right at Your Home!</h2>
+                                <p>
+                                    Get the right care, at the right time, in the right place, your home.
+                                </p>
+                                <a href="#" class="theme-btn">Book online to schedule a CareTAB.ai<i class="fas fa-arrow-right"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        {/* <!-- faq area --> */}
-        <div class="faq-area pt-100 pb-80">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
-                            <div class="site-heading mb-3">
-                                <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
-                                <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
-                            </div>                            
+            {/* <!-- faq area --> */}
+            <div class="faq-area pt-100 pb-80">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
+                                <div class="site-heading mb-3">
+                                    <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
+                                    <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="col-lg-12">
-                        <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingOne">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        <span><i class="far fa-question"></i></span> Who provides the home care nursing services? 
-                                    </button>
-                                </h2>
-                                <div id="collapseOne" class="accordion-collapse collapse show"
-                                    aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                       All home nursing care services at CareTAB.ai are provided by qualified, registered nurses and experienced GDAs who have undergone rigorous training, skill assessment, and background verification. They work under the supervision of senior doctors, ensuring hospital-quality care at home.
+
+                        <div class="col-lg-12">
+                            <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            <span><i class="far fa-question"></i></span> Who provides the home care nursing services?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show"
+                                        aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            All home nursing care services at CareTAB.ai are provided by qualified, registered nurses and experienced GDAs who have undergone rigorous training, skill assessment, and background verification. They work under the supervision of senior doctors, ensuring hospital-quality care at home.
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingTwo">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                        <span><i class="far fa-question"></i></span> What kind of conditions can be managed by home nursing?
-                                    </button>
-                                </h2>
-                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>Home nursing can support:</p>
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Post-surgical recovery</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Wound and catheter care</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Chronic diseases like diabetes, heart disease, and arthritis</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Elderly care and mobility support</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Palliative (End-of-life care)</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Oxygen therapy and tracheostomy management</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Routine injections, IV infusions, and vaccinations</p>
-                                            </li>                                                                                       
-                                        </ul>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            <span><i class="far fa-question"></i></span> What kind of conditions can be managed by home nursing?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>Home nursing can support:</p>
+                                            <ul class="listicon">
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Post-surgical recovery</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Wound and catheter care</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Chronic diseases like diabetes, heart disease, and arthritis</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Elderly care and mobility support</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Palliative (End-of-life care)</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Oxygen therapy and tracheostomy management</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Routine injections, IV infusions, and vaccinations</p>
+                                                </li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingThree">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseThree" aria-expanded="false"
-                                        aria-controls="collapseThree">
-                                        <span><i class="far fa-question"></i></span> How many hours will the nurse stay at home?
-                                    </button>
-                                </h2>
-                                <div id="collapseThree" class="accordion-collapse collapse"
-                                    aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>CareTAB.ai offers flexible plans:</p>
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Short-term visits (for specific procedures like injections or wound dressing)</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Round-the-clock nursing care </p>
-                                            </li>
-                                                                                                                                         
-                                        </ul>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseThree" aria-expanded="false"
+                                            aria-controls="collapseThree">
+                                            <span><i class="far fa-question"></i></span> How many hours will the nurse stay at home?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse"
+                                        aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>CareTAB.ai offers flexible plans:</p>
+                                            <ul class="listicon">
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Short-term visits (for specific procedures like injections or wound dressing)</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Round-the-clock nursing care </p>
+                                                </li>
+
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
+
                             </div>
-                    
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        {/* <!-- faq area end --> */}
+            {/* <!-- faq area end --> */}
+
+            {/* <!-- related blog slider --> */}
+            <RelatedBlogs posts={relatedPosts} />
 
 
 

@@ -7,13 +7,77 @@ import Slider from "react-slick";
 import { useState } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import Link from 'next/link'
+import RelatedBlogs from "@/components/RelatedBlogs"
 
 
 
 
 
 
-export default function Physiotherapy() {
+// WordPress category slug (isi category ke saare blogs yaha dikhenge)
+const SERVICE_CATEGORY_SLUG = "physiotherapy-at-home"
+
+export async function getServerSideProps({ res: serverRes }) {
+    // Browser/CDN is page ko cache na kare
+    serverRes.setHeader("Cache-Control", "no-store, max-age=0")
+
+    const API = "https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&per_page=100"
+    const options = {
+        cache: "no-store",
+        headers: {
+            Accept: "application/json",
+            "User-Agent": "Next.js Server",
+        },
+    }
+
+    try {
+        // Page 1 fetch karo, total pages header se pata karo
+        const firstRes = await fetch(`${API}&page=1`, options)
+        const firstPosts = await firstRes.json()
+        const totalPages = Number(firstRes.headers.get("X-WP-TotalPages")) || 1
+
+        // Baaki pages ek saath (parallel) fetch karo -> ek hi baar me saare blogs
+        const restPages = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, i) =>
+                fetch(`${API}&page=${i + 2}`, options)
+                    .then((r) => r.json())
+                    .catch(() => [])
+            )
+        )
+
+        const allPosts = [firstPosts, ...restPages].flatMap((p) => (Array.isArray(p) ? p : []))
+
+        // Service se Blogs filter karo
+        const relatedPosts = allPosts
+            .filter((post) =>
+                (post?._embedded?.["wp:term"] || [])
+                    .flat()
+                    .some((t) => t?.taxonomy === "category" && t?.slug === SERVICE_CATEGORY_SLUG)
+            )
+            // Sirf zaroori fields bhejo taaki page ka payload halka rahe
+            .map((post) => ({
+                id: post.id,
+                slug: post.slug,
+                date: post.date,
+                title: post?.title?.rendered || "",
+                excerpt: post?.excerpt?.rendered || "",
+                image: post?.yoast_head_json?.og_image?.[0]?.url || "/placeholder.jpg",
+                author: post?.yoast_head_json?.author || "",
+            }))
+
+        return {
+            props: { relatedPosts },
+        }
+    } catch (error) {
+        return {
+            props: { relatedPosts: [] },
+        }
+    }
+}
+
+
+
+export default function Physiotherapy({ relatedPosts = [] }) {
     const [selectedService, setSelectedService] = useState(''); // Initial empty selection
 
     const registerUser = async event => {
@@ -133,7 +197,6 @@ export default function Physiotherapy() {
             "&phone=" + event.target.phone.value +
             "&service=" + event.target.service.value +
             "&your-message=" + event.target.message.value)
-
     }
 
     const [modalOpen, setModalOpen] = React.useState(false);
@@ -201,13 +264,13 @@ export default function Physiotherapy() {
         <>
             <Head>
                 <title>Physiotherapy at Home | Expert Physiotherapist Home Visit | CareTAB.ai</title>
-                <meta name="description" content="Book certified physiotherapists for home visits with CareTAB.ai. Get rehabilitation, pain management, stroke recovery, and mobility therapy from the comfort of your home across India."/>
+                <meta name="description" content="Book certified physiotherapists for home visits with CareTAB.ai. Get rehabilitation, pain management, stroke recovery, and mobility therapy from the comfort of your home across India." />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <link rel="icon" href="/favicon.ico" />       
+                <link rel="icon" href="/favicon.ico" />
                 <link rel="stylesheet" href="/assets/css/physiotherapy-at-home.css" />
                 <script type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: `
+                    dangerouslySetInnerHTML={{
+                        __html: `
               {
   "@context": "https://schema.org",
   "@type": "MedicalBusiness",
@@ -418,8 +481,8 @@ export default function Physiotherapy() {
 }
 
           `,
-            }}
-          />
+                    }}
+                />
             </Head>
 
 
@@ -484,7 +547,7 @@ export default function Physiotherapy() {
                                                     <div class="form-group">
                                                         <div class="form-icon servicesl">
                                                             <i class="far fa-pencil"></i>
-                                                            <select class="form-control" name="service" id="service" className="service" required>                                                                
+                                                            <select class="form-control" name="service" id="service" className="service" required>
                                                                 <option value="Nursing Care At Home">Nursing Care At Home</option>
                                                                 <option value="Doctor Consultation at Home">Doctor Consultation at Home</option>
                                                                 <option value="Physiotherapy at Home" selected>Physiotherapy at Home</option>
@@ -648,7 +711,7 @@ export default function Physiotherapy() {
                                     <div class="choose-content-wrap">
                                         <div class="row g-4 ajrow">
                                             <TabList className="lefttab lefttabphysiotheapy">
-                                             
+
                                                 <Tab>
                                                     <div class="col-md-12">
                                                         <div class="about-item align-items-center">
@@ -704,9 +767,9 @@ export default function Physiotherapy() {
                                                     </div>
                                                 </Tab>
 
-                                                
 
-                                                
+
+
 
 
                                             </TabList>
@@ -714,7 +777,7 @@ export default function Physiotherapy() {
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-lg-6">                        
+                            <div class="col-lg-6">
 
                                 <TabPanel className="tabdetails">
                                     <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
@@ -935,7 +998,7 @@ export default function Physiotherapy() {
                                     <h2 class="accordion-header" id="headingOne">
                                         <button class="accordion-button" type="button" data-bs-toggle="collapse"
                                             data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                            <span><i class="far fa-question"></i></span> How do I book a CareTAB.ai physiotherapy at home? 
+                                            <span><i class="far fa-question"></i></span> How do I book a CareTAB.ai physiotherapy at home?
                                         </button>
                                     </h2>
                                     <div id="collapseOne" class="accordion-collapse collapse show"
@@ -964,7 +1027,7 @@ export default function Physiotherapy() {
                                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                             data-bs-target="#collapseThree" aria-expanded="false"
                                             aria-controls="collapseThree">
-                                            <span><i class="far fa-question"></i></span> What conditions can physiotherapy at home help with? 
+                                            <span><i class="far fa-question"></i></span> What conditions can physiotherapy at home help with?
                                         </button>
                                     </h2>
                                     <div id="collapseThree" class="accordion-collapse collapse"
@@ -980,7 +1043,7 @@ export default function Physiotherapy() {
                                         <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                             data-bs-target="#collapseFour" aria-expanded="false"
                                             aria-controls="collapseFour">
-                                            <span><i class="far fa-question"></i></span> Can CareTAB.ai coordinate with my hospital/doctor? 
+                                            <span><i class="far fa-question"></i></span> Can CareTAB.ai coordinate with my hospital/doctor?
                                         </button>
                                     </h2>
                                     <div id="collapseFour" class="accordion-collapse collapse"
@@ -997,6 +1060,9 @@ export default function Physiotherapy() {
                 </div>
             </div>
             {/* <!-- faq area end --> */}
+
+            {/* <!-- related blog slider --> */}
+            <RelatedBlogs posts={relatedPosts} />
 
 
 

@@ -123,40 +123,40 @@ export default function Index({
   // }
 
   const loadMorePosts = async () => {
-  if (loading || page >= totalPages) return
+    if (loading || page >= totalPages) return
 
-  try {
-    setLoading(true)
+    try {
+      setLoading(true)
 
-    const nextPage = page + 1
+      const nextPage = page + 1
 
-    const res = await fetch(
-      `https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&per_page=6&page=${nextPage}`,
-      { cache: "no-store" }
-    )
+      const res = await fetch(
+        `https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&per_page=6&page=${nextPage}`,
+        { cache: "no-store" }
+      )
 
-    const newPosts = await res.json()
+      const newPosts = await res.json()
 
-    // Agar array nahi hai (error aaya) to crash mat karo
-    if (!Array.isArray(newPosts)) {
-      console.log("Load More API error:", newPosts)
-      return
+      // Agar array nahi hai (error aaya) to crash mat karo
+      if (!Array.isArray(newPosts)) {
+        console.log("Load More API error:", newPosts)
+        return
+      }
+
+      // Duplicate posts na aayein
+      setPosts((prev) => {
+        const ids = new Set(prev.map((p) => p.id))
+        const unique = newPosts.filter((p) => !ids.has(p.id))
+        return [...prev, ...unique]
+      })
+
+      setPage(nextPage)
+    } catch (error) {
+      console.log("Load More Error:", error)
+    } finally {
+      setLoading(false)
     }
-
-    // Duplicate posts na aayein
-    setPosts((prev) => {
-      const ids = new Set(prev.map((p) => p.id))
-      const unique = newPosts.filter((p) => !ids.has(p.id))
-      return [...prev, ...unique]
-    })
-
-    setPage(nextPage)
-  } catch (error) {
-    console.log("Load More Error:", error)
-  } finally {
-    setLoading(false)
   }
-}
 
   /* =========================
      INTERSECTION OBSERVER
@@ -180,8 +180,8 @@ export default function Index({
     return () => observer.disconnect()
   }, [page, loading])
 
-    
-    const [selectedService, setSelectedService] = useState(''); // Initial empty selection
+
+  const [selectedService, setSelectedService] = useState(''); // Initial empty selection
 
 
 
@@ -189,16 +189,16 @@ export default function Index({
     <>
       <Head>
         <title>Contact CareTAB.ai | Book Home Healthcare Services | +91-7891-444-333 </title>
-        <meta name="description" content="Contact CareTAB.ai | Book Home Healthcare Services | +91-7891-444-333 "/>
+        <meta name="description" content="Contact CareTAB.ai | Book Home Healthcare Services | +91-7891-444-333 " />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
-        <link href="https://db.onlinewebfonts.com/c/2cd5263ca3ce6bc9dca6a336c613a5aa?family=Cambria+W01+Regular" rel="stylesheet"/>
-        <link rel="stylesheet" type="text/css" charset="UTF-8" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.6.0/slick-theme.min.css"/>
-        <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.6.0/slick.min.css"/>
+        <link href="https://db.onlinewebfonts.com/c/2cd5263ca3ce6bc9dca6a336c613a5aa?family=Cambria+W01+Regular" rel="stylesheet" />
+        <link rel="stylesheet" type="text/css" charset="UTF-8" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.6.0/slick-theme.min.css" />
+        <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.6.0/slick.min.css" />
 
         <script type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: `
+          dangerouslySetInnerHTML={{
+            __html: `
               {
   "@context": "https://schema.org",
   "@graph": [
@@ -288,102 +288,102 @@ export default function Index({
 }
 
           `,
-            }}
-          />
+          }}
+        />
       </Head>
 
-<main class="main">
+      <main class="main">
 
-  
+
         <div class="site-breadcrumb blogbanner">
-            <div class="container">
-                <h2 class="breadcrumb-title">Our Blog</h2>
-                <ul class="breadcrumb-menu">
-                    <li><a href="/">Home</a></li>
-                    <li class="active">Our Blog</li>
-                </ul>
-            </div>
+          <div class="container">
+            <h2 class="breadcrumb-title">Our Blog</h2>
+            <ul class="breadcrumb-menu">
+              <li><a href="/">Home</a></li>
+              <li class="active">Our Blog</li>
+            </ul>
+          </div>
         </div>
 
         <div class="blog-area py-100">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-6 mx-auto">
-                        <div class="site-heading text-center wow fadeInDown" data-wow-delay=".25s">
-                            <span class="site-title-tagline"><i class="far"><img class="brandiconw" src="/assets/img/icon/brandicon.png" alt=""/></i> Our Blog</span>
-                            <h2 class="site-title">Our Latest News & <span>Blog</span></h2>
-                        </div>
-                    </div>
+          <div class="container">
+            <div class="row">
+              <div class="col-lg-6 mx-auto">
+                <div class="site-heading text-center wow fadeInDown" data-wow-delay=".25s">
+                  <span class="site-title-tagline"><i class="far"><img class="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> Our Blog</span>
+                  <h2 class="site-title">Our Latest News & <span>Blog</span></h2>
                 </div>
-                <div class="row g-4">
+              </div>
+            </div>
+            <div class="row g-4">
 
-                    {posts?.map((post) => (
-                    <div key={post.id} class="col-md-6 col-lg-4">
-                        <div class="blog-item wow fadeInUp" data-wow-delay=".25s">
-                            <div class="blog-item-img">
-                                <a
-                              href={`/blogs/${post.slug}`}
-                            >
-                              <Image
-                                src={
-                                  post?.yoast_head_json?.og_image?.[0]
-                                    ?.url || "/placeholder.jpg"
-                                }
-                                width={500}
-                                height={350}
-                                className="img-fluid"
-                                alt={
-                                  post?.title?.rendered ||
-                                  "Blog Image"
-                                }
-                              />
-                            </a>
-                                <div class="blog-date">
-                                    {new Date(
-                                  post.date
-                                ).toLocaleDateString("en-US", {
-                                  month: "long",
-                                  day: "2-digit",
-                                  year: "numeric",
-                                })}
-                                </div>
-                            </div>
-                            <div class="blog-item-info">
-                                <div class="blog-item-meta">
-                                    <ul>
-                                        <li><a href="#"><i class="far fa-user-circle"></i>{post.yoast_head_json.author}</a></li>
-                                        {/* <li><a href="#"><i class="far fa-comments"></i> 2.5k Comments</a></li> */}
-                                    </ul>
-                                </div>
-                                <h4 class="blog-title">
-                                    <a href={`/blogs/${post.slug}`}><div dangerouslySetInnerHTML={{ __html: post.title.rendered }} /></a>
-                                </h4>
-                                <div dangerouslySetInnerHTML={{__html:post.excerpt?.rendered?.replace(/<[^>]+>/g, "").split(" ").slice(0, 14).join(" ") || "",}}></div>
-                                <a class="theme-btn" href={`/blogs/${post.slug}`}>Read More<i class="fas fa-arrow-right"></i></a>
-                            </div>
-                        </div>
+              {posts?.map((post) => (
+                <div key={post.id} class="col-md-6 col-lg-4">
+                  <div class="blog-item wow fadeInUp" data-wow-delay=".25s">
+                    <div class="blog-item-img">
+                      <a
+                        href={`/blogs/${post.slug}`}
+                      >
+                        <Image
+                          src={
+                            post?.yoast_head_json?.og_image?.[0]
+                              ?.url || "/placeholder.jpg"
+                          }
+                          width={500}
+                          height={350}
+                          className="img-fluid"
+                          alt={
+                            post?.title?.rendered ||
+                            "Blog Image"
+                          }
+                        />
+                      </a>
+                      <div class="blog-date">
+                        {new Date(
+                          post.date
+                        ).toLocaleDateString("en-US", {
+                          month: "long",
+                          day: "2-digit",
+                          year: "numeric",
+                        })}
+                      </div>
                     </div>
-                     ))}
-
-
-                <div ref={loadMoreRef}></div>
-
-          {/* LOADING */}
-          {loading && (
-            <p className="text-center">
-              Loading...
-            </p>
-          )}
-
-          {/* END */}
-          {page >= totalPages && (
-            <p className="text-center">
-              No more posts
-            </p>
-          )}
+                    <div class="blog-item-info">
+                      <div class="blog-item-meta">
+                        <ul>
+                          <li><a href="#"><i class="far fa-user-circle"></i>{post.yoast_head_json.author}</a></li>
+                          {/* <li><a href="#"><i class="far fa-comments"></i> 2.5k Comments</a></li> */}
+                        </ul>
+                      </div>
+                      <h4 class="blog-title">
+                        <a href={`/blogs/${post.slug}`}><div dangerouslySetInnerHTML={{ __html: post.title.rendered }} /></a>
+                      </h4>
+                      <div dangerouslySetInnerHTML={{ __html: post.excerpt?.rendered?.replace(/<[^>]+>/g, "").split(" ").slice(0, 14).join(" ") || "", }}></div>
+                      <a class="theme-btn" href={`/blogs/${post.slug}`}>Read More<i class="fas fa-arrow-right"></i></a>
+                    </div>
+                  </div>
                 </div>
-             
-                {/* <div class="pagination-area">
+              ))}
+
+
+              <div ref={loadMoreRef}></div>
+
+              {/* LOADING */}
+              {loading && (
+                <p className="text-center">
+                  Loading...
+                </p>
+              )}
+
+              {/* END */}
+              {page >= totalPages && (
+                <p className="text-center">
+                  No more posts
+                </p>
+              )}
+            </div>
+
+            {/* <div class="pagination-area">
                     <div aria-label="Page navigation example">
                         <ul class="pagination">
                             <li class="page-item">
@@ -402,15 +402,15 @@ export default function Index({
                         </ul>
                     </div>
                 </div> */}
-        
-            </div>
+
+          </div>
         </div>
-      
-
-    </main>
 
 
-   
+      </main>
+
+
+
 
 
     </>

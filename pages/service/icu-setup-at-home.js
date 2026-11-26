@@ -7,13 +7,77 @@ import Slider from "react-slick";
 import { useState } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import Link from 'next/link'
+import RelatedBlogs from "@/components/RelatedBlogs"
 
 
 
 
 
 
-export default function ICUSetupatHome() {
+// WordPress category slug (isi category ke saare blogs yaha dikhenge)
+const SERVICE_CATEGORY_SLUG = "icu-setup-at-home"
+
+export async function getServerSideProps({ res: serverRes }) {
+    // Browser/CDN is page ko cache na kare
+    serverRes.setHeader("Cache-Control", "no-store, max-age=0")
+
+    const API = "https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&per_page=100"
+    const options = {
+        cache: "no-store",
+        headers: {
+            Accept: "application/json",
+            "User-Agent": "Next.js Server",
+        },
+    }
+
+    try {
+        // Page 1 fetch karo, total pages header se pata karo
+        const firstRes = await fetch(`${API}&page=1`, options)
+        const firstPosts = await firstRes.json()
+        const totalPages = Number(firstRes.headers.get("X-WP-TotalPages")) || 1
+
+        // Baaki pages ek saath (parallel) fetch karo -> ek hi baar me saare blogs
+        const restPages = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, i) =>
+                fetch(`${API}&page=${i + 2}`, options)
+                    .then((r) => r.json())
+                    .catch(() => [])
+            )
+        )
+
+        const allPosts = [firstPosts, ...restPages].flatMap((p) => (Array.isArray(p) ? p : []))
+
+        // Service se related blogs filter karo
+        const relatedPosts = allPosts
+            .filter((post) =>
+                (post?._embedded?.["wp:term"] || [])
+                    .flat()
+                    .some((t) => t?.taxonomy === "category" && t?.slug === SERVICE_CATEGORY_SLUG)
+            )
+            // Sirf zaroori fields bhejo taaki page ka payload halka rahe
+            .map((post) => ({
+                id: post.id,
+                slug: post.slug,
+                date: post.date,
+                title: post?.title?.rendered || "",
+                excerpt: post?.excerpt?.rendered || "",
+                image: post?.yoast_head_json?.og_image?.[0]?.url || "/placeholder.jpg",
+                author: post?.yoast_head_json?.author || "",
+            }))
+
+        return {
+            props: { relatedPosts },
+        }
+    } catch (error) {
+        return {
+            props: { relatedPosts: [] },
+        }
+    }
+}
+
+
+
+export default function ICUSetupatHome({ relatedPosts = [] }) {
     const [selectedService, setSelectedService] = useState(''); // Initial empty selection
 
     const registerUser = async event => {
@@ -179,11 +243,11 @@ export default function ICUSetupatHome() {
                 <title>ICU Setup at Home | Critical Care Services at Your Doorstep | CareTAB.ai</title>
                 <meta name="description" content="CareTAB.ai provides complete ICU setup at home for critically ill patients. Our expert critical care team installs ventilators, monitors & life-support equipment with 24/7 nursing support." />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <link rel="icon" href="/favicon.ico" />               
+                <link rel="icon" href="/favicon.ico" />
                 <link rel="stylesheet" href="/assets/css/icu-setup-at-home.css" />
                 <script type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: `
+                    dangerouslySetInnerHTML={{
+                        __html: `
               {
   "@context": "https://schema.org",
   "@graph": [
@@ -263,8 +327,8 @@ export default function ICUSetupatHome() {
 }
 
           `,
-            }}
-          />
+                    }}
+                />
             </Head>
 
 
@@ -328,7 +392,7 @@ export default function ICUSetupatHome() {
                                                     <div class="form-group">
                                                         <div class="form-icon servicesl">
                                                             <i class="far fa-pencil"></i>
-                                                            <select class="form-control" name="service" id="service" className="service" required>                                                                
+                                                            <select class="form-control" name="service" id="service" className="service" required>
                                                                 <option value="Nursing Care At Home">Nursing Care At Home</option>
                                                                 <option value="Doctor Consultation at Home">Doctor Consultation at Home</option>
                                                                 <option value="Physiotherapy at Home">Physiotherapy at Home</option>
@@ -366,7 +430,7 @@ export default function ICUSetupatHome() {
                 </div>
             </div>
 
-            
+
 
             <div class="video-area pb-100 pt-50">
                 <div class="container">
@@ -394,292 +458,292 @@ export default function ICUSetupatHome() {
             </div>
 
             <div class="choose-area pt-50 pb-50 planebg">
-                            <div class="container">
-                                <div className="row">
-                                    <div className="col-sm-6">
-                                        <div class="site-heading mb-0">                                
-                                            <h2 class="site-title">Long Term <span>Nursing Care</span> @ Home</h2>
-                                            <p>
-                                                Designed for patients who require continuous medical assistance and monitoring over an extended period. This includes: 
-                                            </p>
+                <div class="container">
+                    <div className="row">
+                        <div className="col-sm-6">
+                            <div class="site-heading mb-0">
+                                <h2 class="site-title">Long Term <span>Nursing Care</span> @ Home</h2>
+                                <p>
+                                    Designed for patients who require continuous medical assistance and monitoring over an extended period. This includes:
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <br></br>
+                    <Tabs>
+                        <div class="row zindexxx">
+
+                            <div class="col-lg-6 allboxx">
+                                <div class="choose-content wow fadeInUp margint0" data-wow-delay=".25s">
+                                    <div class="choose-content-wrap">
+                                        <div class="row g-4 ajrow">
+                                            <TabList className="lefttab">
+                                                <Tab>
+                                                    <div class="col-md-12">
+                                                        <div class="about-item align-items-center">
+                                                            <div class="icon">
+                                                                <img src="/assets/img/icon/citizen.png" alt="" />
+                                                            </div>
+                                                            <div class="choose-item-info">
+                                                                <h3 className="margobb0">Complete Critical Care Medical Equipment,</h3>
+                                                                {/* <p>Trusted hospital backing. Reliable care at home.</p> */}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </Tab>
+                                                <Tab>
+                                                    <div class="col-md-12">
+                                                        <div class="about-item align-items-center">
+                                                            <div class="icon">
+                                                                <img src="/assets/img/icon/help.png" alt="" />
+                                                            </div>
+                                                            <div class="choose-item-info">
+                                                                <h3 className="margobb0">ICU Nurses</h3>
+                                                                {/* <p>Doctors lead your care, not just approve it.</p> */}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </Tab>
+                                                <Tab>
+                                                    <div class="col-md-12">
+                                                        <div class="about-item align-items-center">
+                                                            <div class="icon">
+                                                                <img src="/assets/img/icon/protocol.png" alt="" />
+                                                            </div>
+                                                            <div class="choose-item-info">
+                                                                <h3 className="margobb0">Specialist Doctor Supervision</h3>
+                                                                {/* <p>We follow the same standards as hospitals.</p> */}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </Tab>
+                                                <Tab>
+                                                    <div class="col-md-12">
+                                                        <div class="about-item align-items-center">
+                                                            <div class="icon">
+                                                                <img src="/assets/img/icon/medical-team.png" alt="" />
+                                                            </div>
+                                                            <div class="choose-item-info">
+                                                                <h3 className="margobb0">Home Health Care Attendant</h3>
+                                                                {/* <p>Trained, certified nurses and caregivers.</p> */}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </Tab>
+                                                <Tab>
+                                                    <div class="col-md-12">
+                                                        <div class="about-item align-items-center">
+                                                            <div class="icon">
+                                                                <img src="/assets/img/icon/medical-team.png" alt="" />
+                                                            </div>
+                                                            <div class="choose-item-info">
+                                                                <h3 className="margobb0">Physiotherapy Visit</h3>
+                                                                {/* <p>Trained, certified nurses and caregivers.</p> */}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </Tab>
+                                                <Tab>
+                                                    <div class="col-md-12">
+                                                        <div class="about-item align-items-center">
+                                                            <div class="icon">
+                                                                <img src="/assets/img/icon/medical-team.png" alt="" />
+                                                            </div>
+                                                            <div class="choose-item-info">
+                                                                <h3 className="margobb0">Medical Investigations, etc.</h3>
+                                                                {/* <p>Trained, certified nurses and caregivers.</p> */}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </Tab>
+                                            </TabList>
                                         </div>
                                     </div>
                                 </div>
-                                <br></br>
-                                <Tabs>
-                                    <div class="row zindexxx">
-            
-                                        <div class="col-lg-6 allboxx">
-                                            <div class="choose-content wow fadeInUp margint0" data-wow-delay=".25s">
-                                                <div class="choose-content-wrap">
-                                                    <div class="row g-4 ajrow">
-                                                        <TabList className="lefttab">
-                                                            <Tab>
-                                                                <div class="col-md-12">
-                                                                    <div class="about-item align-items-center">
-                                                                        <div class="icon">
-                                                                            <img src="/assets/img/icon/citizen.png" alt="" />
-                                                                        </div>
-                                                                        <div class="choose-item-info">
-                                                                            <h3 className="margobb0">Complete Critical Care Medical Equipment,</h3>
-                                                                            {/* <p>Trusted hospital backing. Reliable care at home.</p> */}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </Tab>
-                                                            <Tab>
-                                                                <div class="col-md-12">
-                                                                    <div class="about-item align-items-center">
-                                                                        <div class="icon">
-                                                                            <img src="/assets/img/icon/help.png" alt="" />
-                                                                        </div>
-                                                                        <div class="choose-item-info">
-                                                                            <h3 className="margobb0">ICU Nurses</h3>
-                                                                            {/* <p>Doctors lead your care, not just approve it.</p> */}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </Tab>
-                                                            <Tab>
-                                                                <div class="col-md-12">
-                                                                    <div class="about-item align-items-center">
-                                                                        <div class="icon">
-                                                                            <img src="/assets/img/icon/protocol.png" alt="" />
-                                                                        </div>
-                                                                        <div class="choose-item-info">
-                                                                            <h3 className="margobb0">Specialist Doctor Supervision</h3>
-                                                                            {/* <p>We follow the same standards as hospitals.</p> */}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </Tab>
-                                                            <Tab>
-                                                                <div class="col-md-12">
-                                                                    <div class="about-item align-items-center">
-                                                                        <div class="icon">
-                                                                            <img src="/assets/img/icon/medical-team.png" alt="" />
-                                                                        </div>
-                                                                        <div class="choose-item-info">
-                                                                            <h3 className="margobb0">Home Health Care Attendant</h3>
-                                                                            {/* <p>Trained, certified nurses and caregivers.</p> */}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </Tab>
-                                                            <Tab>
-                                                                <div class="col-md-12">
-                                                                    <div class="about-item align-items-center">
-                                                                        <div class="icon">
-                                                                            <img src="/assets/img/icon/medical-team.png" alt="" />
-                                                                        </div>
-                                                                        <div class="choose-item-info">
-                                                                            <h3 className="margobb0">Physiotherapy Visit</h3>
-                                                                            {/* <p>Trained, certified nurses and caregivers.</p> */}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </Tab>
-                                                            <Tab>
-                                                                <div class="col-md-12">
-                                                                    <div class="about-item align-items-center">
-                                                                        <div class="icon">
-                                                                            <img src="/assets/img/icon/medical-team.png" alt="" />
-                                                                        </div>
-                                                                        <div class="choose-item-info">
-                                                                            <h3 className="margobb0">Medical Investigations, etc.</h3>
-                                                                            {/* <p>Trained, certified nurses and caregivers.</p> */}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </Tab>
-                                                        </TabList>
+                            </div>
+                            <div class="col-lg-6">
+
+                                <TabPanel className="tabdetails">
+                                    <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
+                                        <div class="choose-content-wrap">
+                                            <div class="row g-3 nursingiconbox">
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/Multipara monitors.svg" alt="Multipara monitors" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>Multipara monitors </h3>
+                                                        </div>
                                                     </div>
+                                                </div>
+
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/Oxygen concentratorscylinders.svg" alt="Oxygen concentratorscylinders" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>Oxygen concentrators/cylinders</h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/Suction machines.svg" alt="Suction machines" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>Suction machines </h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/BiPAP.svg" alt="BiPAP" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>BiPAP</h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/CPAP.svg" alt="CPAP" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>CPAP</h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/Ventilators.svg" alt="Ventilators" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>Ventilators</h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/Syringe & infusion pumps.svg" alt="Syringe & infusion pumps" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>Syringe & infusion pumps</h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/Nebulizers.svg" alt="Nebulizers" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>Nebulizers</h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-4">
+                                                    <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
+                                                        <div class="nursing-icon">
+                                                            <img src="/assets/img/nursingcare/icon/Hospital beds with air mattress.svg" alt="Hospital beds with air mattress" />
+                                                        </div>
+                                                        <div class="choose-item-info">
+                                                            <h3>Hospital beds with air mattress</h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </TabPanel>
+
+                                <TabPanel className="tabdetails">
+                                    <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
+                                        <div class="choose-content-wrap">
+                                            <div class="row g-3 nursingiconbox">
+                                                <div class="col-sm-12">
+                                                    <img className="imgborderwi" src="/assets/img/icu-setup-at-home/ICU Nurses.jpg" alt="ICU Nurses" />
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-lg-6">                                            
-            
-                                            <TabPanel className="tabdetails">
-                                                <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
-                                                    <div class="choose-content-wrap">
-                                                        <div class="row g-3 nursingiconbox">
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/Multipara monitors.svg" alt="Multipara monitors" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>Multipara monitors </h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/Oxygen concentratorscylinders.svg" alt="Oxygen concentratorscylinders" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>Oxygen concentrators/cylinders</h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/Suction machines.svg" alt="Suction machines" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>Suction machines </h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/BiPAP.svg" alt="BiPAP" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>BiPAP</h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/CPAP.svg" alt="CPAP" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>CPAP</h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/Ventilators.svg" alt="Ventilators" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>Ventilators</h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/Syringe & infusion pumps.svg" alt="Syringe & infusion pumps" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>Syringe & infusion pumps</h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/Nebulizers.svg" alt="Nebulizers" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>Nebulizers</h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="col-sm-4">
-                                                                <div class="choose-item text-center wow fadeInUp" data-wow-delay=".25s">
-                                                                    <div class="nursing-icon">
-                                                                        <img src="/assets/img/nursingcare/icon/Hospital beds with air mattress.svg" alt="Hospital beds with air mattress" />
-                                                                    </div>
-                                                                    <div class="choose-item-info">
-                                                                        <h3>Hospital beds with air mattress</h3>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                           
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </TabPanel>
-            
-                                            <TabPanel className="tabdetails">
-                                                <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
-                                                    <div class="choose-content-wrap">
-                                                        <div class="row g-3 nursingiconbox">
-                                                            <div class="col-sm-12">
-                                                                <img className="imgborderwi" src="/assets/img/icu-setup-at-home/ICU Nurses.jpg" alt="ICU Nurses" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </TabPanel>
-
-                                            <TabPanel className="tabdetails">
-                                                <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
-                                                    <div class="choose-content-wrap">
-                                                        <div class="row g-3 nursingiconbox">
-                                                            <div class="col-sm-12">
-                                                                <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Specialist Doctor Supervision.jpg" alt="Specialist Doctor Supervision" />                                                                
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </TabPanel>
-
-                                            <TabPanel className="tabdetails">
-                                                <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
-                                                    <div class="choose-content-wrap">
-                                                        <div class="row g-3 nursingiconbox">
-                                                            <div class="col-sm-12">
-                                                                <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Home Health Care Attendant.jpg" alt="Home Health Care Attendant" />                                                                
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </TabPanel>
-
-                                            <TabPanel className="tabdetails">
-                                                <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
-                                                    <div class="choose-content-wrap">
-                                                        <div class="row g-3 nursingiconbox">
-                                                            <div class="col-sm-12">
-                                                                <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Physiotherapy Visit.jpg" alt="Physiotherapy Visit" />                                                                
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </TabPanel>
-
-                                            <TabPanel className="tabdetails">
-                                                <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
-                                                    <div class="choose-content-wrap">
-                                                        <div class="row g-3 nursingiconbox">
-                                                            <div class="col-sm-12">
-                                                                <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Medical Investigations.jpg" alt="Medical Investigations" />                                                                
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </TabPanel>
-                                        </div>
-            
                                     </div>
-                                </Tabs>
+                                </TabPanel>
+
+                                <TabPanel className="tabdetails">
+                                    <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
+                                        <div class="choose-content-wrap">
+                                            <div class="row g-3 nursingiconbox">
+                                                <div class="col-sm-12">
+                                                    <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Specialist Doctor Supervision.jpg" alt="Specialist Doctor Supervision" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </TabPanel>
+
+                                <TabPanel className="tabdetails">
+                                    <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
+                                        <div class="choose-content-wrap">
+                                            <div class="row g-3 nursingiconbox">
+                                                <div class="col-sm-12">
+                                                    <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Home Health Care Attendant.jpg" alt="Home Health Care Attendant" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </TabPanel>
+
+                                <TabPanel className="tabdetails">
+                                    <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
+                                        <div class="choose-content-wrap">
+                                            <div class="row g-3 nursingiconbox">
+                                                <div class="col-sm-12">
+                                                    <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Physiotherapy Visit.jpg" alt="Physiotherapy Visit" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </TabPanel>
+
+                                <TabPanel className="tabdetails">
+                                    <div class="choose-content wow fadeInUp" data-wow-delay=".25s">
+                                        <div class="choose-content-wrap">
+                                            <div class="row g-3 nursingiconbox">
+                                                <div class="col-sm-12">
+                                                    <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Medical Investigations.jpg" alt="Medical Investigations" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </TabPanel>
                             </div>
+
+                        </div>
+                    </Tabs>
+                </div>
             </div>
 
             <div class="pb-100 pt-50">
                 <div class="container">
                     <div class="row">
-                        
+
                         <div class="col-lg-6">
-                            <img className="imgborderwi" src="/assets/img/icu-setup-at-home/who-needs-an-ICU-at-Home.webp" alt="ICU Nurses" />                           
+                            <img className="imgborderwi" src="/assets/img/icu-setup-at-home/who-needs-an-ICU-at-Home.webp" alt="ICU Nurses" />
                         </div>
 
                         <div class="col-lg-6 whycaretb pt-50 pb-50">
@@ -688,38 +752,38 @@ export default function ICUSetupatHome() {
                                     <h2 class="site-title">Who Needs an ICU at Home? <span></span></h2>
                                     <p>Home ICU setup is ideal for patients who require long-term critical care or prefer recovery in a familiar environment. Common situations include: </p>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Post-ICU patients were shifted home for continued monitoring </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Patients with chronic respiratory conditions (COPD, severe asthma)</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Patients requiring ventilator support with or without tracheostomy</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Stroke or neurological patients needing round-the-clock monitoring</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Patients with cardiac instability or heart failure or unstable blood pressure</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Cancer patients needing palliative intensive care </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>End of life care requires dignity and comfort at home </p>
-                                            </li>                                       
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Post-ICU patients were shifted home for continued monitoring </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Patients with chronic respiratory conditions (COPD, severe asthma)</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Patients requiring ventilator support with or without tracheostomy</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Stroke or neurological patients needing round-the-clock monitoring</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Patients with cardiac instability or heart failure or unstable blood pressure</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Cancer patients needing palliative intensive care </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>End of life care requires dignity and comfort at home </p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -856,7 +920,7 @@ export default function ICUSetupatHome() {
             </div> */}
 
 
-           
+
             {/* <div class="choose-area pt-50 pb-50 planebg">
                 <div class="container">
                     <div className="row">
@@ -1152,138 +1216,138 @@ export default function ICUSetupatHome() {
                 </div>
             </div> */}
 
-           {/* <!-- Benefits --> */}
-        <div class="feature-area pt-100 ajboxx">
-            <div class="container">
-                <div class="feature-wrapper benifitsh3">
-                    <div class="row g-4 slpadding">
-                        <div className="col-sm-12">
-                            <div class="site-heading mb-0">
-                                    <h2 class="site-title">Benefits of <span> ICU Setup</span>  at Home</h2>                                  
+            {/* <!-- Benefits --> */}
+            <div class="feature-area pt-100 ajboxx">
+                <div class="container">
+                    <div class="feature-wrapper benifitsh3">
+                        <div class="row g-4 slpadding">
+                            <div className="col-sm-12">
+                                <div class="site-heading mb-0">
+                                    <h2 class="site-title">Benefits of <span> ICU Setup</span>  at Home</h2>
                                 </div>
-                        </div>
+                            </div>
 
-                        <Slider {...settings}>
-                        <div class="col-md-6 col-lg-3">
-                            <div class="feature-item bg-1 wow fadeInUp" data-wow-delay=".25s">
-                                <span class="count">01</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/nurse.svg" alt=""/>
+                            <Slider {...settings}>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="feature-item bg-1 wow fadeInUp" data-wow-delay=".25s">
+                                        <span class="count">01</span>
+                                        <div class="feature-icon">
+                                            <img src="/assets/img/icon/nurse.svg" alt="" />
+                                        </div>
+                                        <div class="feature-content">
+                                            <h3>Comfort & Familiarity</h3>
+                                            <p>Healing in a home environment surrounded by loved ones </p>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="feature-content">
-                                    <h3>Comfort & Familiarity</h3>
-                                    <p>Healing in a home environment surrounded by loved ones </p>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="feature-item bg-2 wow fadeInUp" data-wow-delay=".50s">
+                                        <span class="count">02</span>
+                                        <div class="feature-icon">
+                                            <img src="/assets/img/icon/institute.svg" alt="" />
+                                        </div>
+                                        <div class="feature-content">
+                                            <h3>Dedicated Critical Care Team</h3>
+                                            <p>Skilled ICU nurses and doctors</p>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="feature-item bg-3 wow fadeInUp" data-wow-delay=".75s">
+                                        <span class="count">03</span>
+                                        <div class="feature-icon">
+                                            <img src="/assets/img/icon/money.svg" alt="" />
+                                        </div>
+                                        <div class="feature-content">
+                                            <h3>Personalized Attention</h3>
+                                            <p>One-on-one monitoring and care</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="feature-item bg-4 wow fadeInUp" data-wow-delay="1s">
+                                        <span class="count">04</span>
+                                        <div class="feature-icon">
+                                            <img src="/assets/img/icon/support.svg" alt="" />
+                                        </div>
+                                        <div class="feature-content">
+                                            <h3>Continuity of Care</h3>
+                                            <p>Smooth transition from hospital ICU to home ICU setup</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="feature-item bg-1 wow fadeInUp" data-wow-delay="1s">
+                                        <span class="count">05</span>
+                                        <div class="feature-icon">
+                                            <img src="/assets/img/icon/support.svg" alt="" />
+                                        </div>
+                                        <div class="feature-content">
+                                            <h3>Reduce infection exposure</h3>
+                                            <p>Professional-grade medical equipment and strict hygiene protocols</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </Slider>
                         </div>
-                        <div class="col-md-6 col-lg-3">
-                            <div class="feature-item bg-2 wow fadeInUp" data-wow-delay=".50s">
-                                <span class="count">02</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/institute.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Dedicated Critical Care Team</h3>
-                                    <p>Skilled ICU nurses and doctors</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                            <div class="feature-item bg-3 wow fadeInUp" data-wow-delay=".75s">
-                                <span class="count">03</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/money.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Personalized Attention</h3>
-                                    <p>One-on-one monitoring and care</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                            <div class="feature-item bg-4 wow fadeInUp" data-wow-delay="1s">
-                                <span class="count">04</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/support.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Continuity of Care</h3>
-                                    <p>Smooth transition from hospital ICU to home ICU setup</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-lg-3">
-                            <div class="feature-item bg-1 wow fadeInUp" data-wow-delay="1s">
-                                <span class="count">05</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/support.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Reduce infection exposure</h3>
-                                    <p>Professional-grade medical equipment and strict hygiene protocols</p>
-                                </div>
-                            </div>
-                        </div>
-                      
-                      
-                        </Slider>
                     </div>
                 </div>
             </div>
-        </div>
-        {/* <!-- Benefits --> */}
-          
+            {/* <!-- Benefits --> */}
+
 
 
             <div class="pb-100 pt-50">
                 <div class="container">
                     <div class="row">
-                        
+
                         <div class="col-lg-6">
-                           <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Why Choose Care Tab.webp" alt="ICU Nurses" />
+                            <img className="imgborderwi" src="/assets/img/icu-setup-at-home/Why Choose Care Tab.webp" alt="ICU Nurses" />
                         </div>
 
                         <div class="col-lg-6 whycaretb pt-50 pb-50">
                             <div class="video-info wow fadeInUp insidep" data-wow-delay=".25s">
                                 <div class="site-heading mb-0">
-                                    <h2 class="site-title">Why Choose <span>CareTAB.ai</span> ICU Setup</h2>                                  
+                                    <h2 class="site-title">Why Choose <span>CareTAB.ai</span> ICU Setup</h2>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>End-to-end ICU setup at your home</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Managed by ICU doctors, ICU-trained nurses, and technicians at home</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Customized care plans as recommended by treating doctor  and patient requirement</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Extend the Hospital level care under supervision of treating doctor</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Daily Virtual Round and monitoring by Doctors</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>24/7 monitoring & emergency response via Medical Command Center</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Digital Health Record access to family</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Emotional support & counselling  for both patient and family</p>
-                                            </li>                                           
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>End-to-end ICU setup at your home</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Managed by ICU doctors, ICU-trained nurses, and technicians at home</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Customized care plans as recommended by treating doctor  and patient requirement</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Extend the Hospital level care under supervision of treating doctor</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Daily Virtual Round and monitoring by Doctors</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>24/7 monitoring & emergency response via Medical Command Center</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Digital Health Record access to family</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Emotional support & counselling  for both patient and family</p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1291,159 +1355,162 @@ export default function ICUSetupatHome() {
             </div>
 
             <div class="cta-area">
-            <div class="container">
-                <div class="cta-wrap rounded-5 w-100">
-                    <div class="col-lg-7 mx-auto">
-                        <div class="cta-content">
-                            <h2>Because comfort matters, even in crisis…</h2>
-                            <p>
-                                When critical care is needed, you shouldn’t have to choose between a hospital stay and home comfort. With CareTAB.ai, you can have both.
-                            </p>
-                            <a href="#" class="theme-btn">Call us now to set up ICU care at home<i class="fas fa-arrow-right"></i></a>
+                <div class="container">
+                    <div class="cta-wrap rounded-5 w-100">
+                        <div class="col-lg-7 mx-auto">
+                            <div class="cta-content">
+                                <h2>Because comfort matters, even in crisis…</h2>
+                                <p>
+                                    When critical care is needed, you shouldn’t have to choose between a hospital stay and home comfort. With CareTAB.ai, you can have both.
+                                </p>
+                                <a href="#" class="theme-btn">Call us now to set up ICU care at home<i class="fas fa-arrow-right"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        {/* <!-- faq area --> */}
-        <div class="faq-area pt-100 pb-80">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
-                            <div class="site-heading mb-3">
-                                <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
-                                <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
-                            </div>                            
+            {/* <!-- faq area --> */}
+            <div class="faq-area pt-100 pb-80">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
+                                <div class="site-heading mb-3">
+                                    <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
+                                    <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="col-lg-12">
-                        <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingOne">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        <span><i class="far fa-question"></i></span> Is ICU at home as safe as hospital ICU? 
-                                    </button>
-                                </h2>
-                                <div id="collapseOne" class="accordion-collapse collapse show"
-                                    aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                       Yes. CareTAB.ai provides hospital-grade home ICU setup, ICU-trained nurses, and doctor supervision at home. While hospitals are essential for emergency surgeries and procedures, home ICU is equally safe for patients needing long-term monitoring and critical care. 
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingThree">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseThree" aria-expanded="false"
-                                        aria-controls="collapseThree">
-                                        <span><i class="far fa-question"></i></span> What medical equipment is included in a home ICU set up? 
-                                    </button>
-                                </h2>
-                                <div id="collapseThree" class="accordion-collapse collapse"
-                                    aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>Depending on the patient’s condition, we provide:</p>
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>BiPAP</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>CPAP</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Oxygen concentrators/cylinders</p>
-                                            </li>
-                                             <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Multipara monitors</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Suction machines</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Nebulizers</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Syringe & infusion pumps</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Cardiac monitoring systems</p>
-                                            </li>
-                                        </ul>
+                        <div class="col-lg-12">
+                            <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            <span><i class="far fa-question"></i></span> Is ICU at home as safe as hospital ICU?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show"
+                                        aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            Yes. CareTAB.ai provides hospital-grade home ICU setup, ICU-trained nurses, and doctor supervision at home. While hospitals are essential for emergency surgeries and procedures, home ICU is equally safe for patients needing long-term monitoring and critical care.
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingTwo">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                        <span><i class="far fa-question"></i></span> Who can benefit from Home ICU Set up? 
-                                    </button>
-                                </h2>
-                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Patients who need long-term ICU care, ventilator support, stroke or neuro rehabilitation, chronic respiratory support, cardiac instability management, or palliative intensive care can benefit from ICU at home. 
-                                        </p>                                       
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseThree" aria-expanded="false"
+                                            aria-controls="collapseThree">
+                                            <span><i class="far fa-question"></i></span> What medical equipment is included in a home ICU set up?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse"
+                                        aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>Depending on the patient’s condition, we provide:</p>
+                                            <ul class="listicon">
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>BiPAP</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>CPAP</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Oxygen concentrators/cylinders</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Multipara monitors</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Suction machines</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Nebulizers</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Syringe & infusion pumps</p>
+                                                </li>
+                                                <li>
+                                                    <img src="/assets/img/icon/listicon.png" />
+                                                    <p>Cardiac monitoring systems</p>
+                                                </li>
+                                            </ul>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFour">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                                        <span><i class="far fa-question"></i></span> Will a doctor be available in the ICU at home? 
-                                    </button>
-                                </h2>
-                                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Yes. Each home ICU setup is monitored and supervised by a senior doctor, while critical care nurses provide 12-hour or 24-hour bedside support. Doctors also review reports and make home visits on a regular interval, and also more frequently if required.  
-                                        </p>                                       
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            <span><i class="far fa-question"></i></span> Who can benefit from Home ICU Set up?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Patients who need long-term ICU care, ventilator support, stroke or neuro rehabilitation, chronic respiratory support, cardiac instability management, or palliative intensive care can benefit from ICU at home.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFive">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-                                        <span><i class="far fa-question"></i></span> Is ICU at home more affordable than hospital ICU? 
-                                    </button>
-                                </h2>
-                                <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Yes. Home ICU Setup is typically 40–60% more cost-effective than hospital ICU setup while providing the same level of monitoring and nursing care, along with the comfort of being at home. 
-                                        </p>                                       
-                                    </div>
-                                </div>
-                            </div>
 
-                            
-                    
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                            <span><i class="far fa-question"></i></span> Will a doctor be available in the ICU at home?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Yes. Each home ICU setup is monitored and supervised by a senior doctor, while critical care nurses provide 12-hour or 24-hour bedside support. Doctors also review reports and make home visits on a regular interval, and also more frequently if required.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFive">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                            <span><i class="far fa-question"></i></span> Is ICU at home more affordable than hospital ICU?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Yes. Home ICU Setup is typically 40–60% more cost-effective than hospital ICU setup while providing the same level of monitoring and nursing care, along with the comfort of being at home.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        {/* <!-- faq area end --> */}
+            {/* <!-- faq area end --> */}
+
+            {/* <!-- related blog slider --> */}
+            <RelatedBlogs posts={relatedPosts} />
 
 
 

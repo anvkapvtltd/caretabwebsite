@@ -7,13 +7,77 @@ import Slider from "react-slick";
 import { useState } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import Link from 'next/link'
+import RelatedBlogs from "@/components/RelatedBlogs"
 
 
 
 
 
 
-export default function ICUSetupatHome() {
+// WordPress category slug (isi category ke saare blogs yaha dikhenge)
+const SERVICE_CATEGORY_SLUG = "medical-equipment-at-home"
+
+export async function getServerSideProps({ res: serverRes }) {
+    // Browser/CDN is page ko cache na kare
+    serverRes.setHeader("Cache-Control", "no-store, max-age=0")
+
+    const API = "https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&per_page=100"
+    const options = {
+        cache: "no-store",
+        headers: {
+            Accept: "application/json",
+            "User-Agent": "Next.js Server",
+        },
+    }
+
+    try {
+        // Page 1 fetch karo, total pages header se pata karo
+        const firstRes = await fetch(`${API}&page=1`, options)
+        const firstPosts = await firstRes.json()
+        const totalPages = Number(firstRes.headers.get("X-WP-TotalPages")) || 1
+
+        // Baaki pages ek saath (parallel) fetch karo -> ek hi baar me saare blogs
+        const restPages = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, i) =>
+                fetch(`${API}&page=${i + 2}`, options)
+                    .then((r) => r.json())
+                    .catch(() => [])
+            )
+        )
+
+        const allPosts = [firstPosts, ...restPages].flatMap((p) => (Array.isArray(p) ? p : []))
+
+        // Service se Blogs filter karo
+        const relatedPosts = allPosts
+            .filter((post) =>
+                (post?._embedded?.["wp:term"] || [])
+                    .flat()
+                    .some((t) => t?.taxonomy === "category" && t?.slug === SERVICE_CATEGORY_SLUG)
+            )
+            // Sirf zaroori fields bhejo taaki page ka payload halka rahe
+            .map((post) => ({
+                id: post.id,
+                slug: post.slug,
+                date: post.date,
+                title: post?.title?.rendered || "",
+                excerpt: post?.excerpt?.rendered || "",
+                image: post?.yoast_head_json?.og_image?.[0]?.url || "/placeholder.jpg",
+                author: post?.yoast_head_json?.author || "",
+            }))
+
+        return {
+            props: { relatedPosts },
+        }
+    } catch (error) {
+        return {
+            props: { relatedPosts: [] },
+        }
+    }
+}
+
+
+
+export default function ICUSetupatHome({ relatedPosts = [] }) {
     const [selectedService, setSelectedService] = useState(''); // Initial empty selection
 
     const registerUser = async event => {
@@ -177,13 +241,13 @@ export default function ICUSetupatHome() {
         <>
             <Head>
                 <title>Medical Equipment on Rent & Sale | Home Medical Devices | CareTAB.ai</title>
-                <meta name="description" content="Rent or buy essential medical equipment from CareTAB.ai. Wheelchairs, oxygen concentrators, hospital beds, BP monitors, nebulizers & more delivered to your home across India. "/>
+                <meta name="description" content="Rent or buy essential medical equipment from CareTAB.ai. Wheelchairs, oxygen concentrators, hospital beds, BP monitors, nebulizers & more delivered to your home across India. " />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <link rel="icon" href="/favicon.ico" />               
+                <link rel="icon" href="/favicon.ico" />
                 <link rel="stylesheet" href="/assets/css/medical-equipment.css" />
                 <script type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: `
+                    dangerouslySetInnerHTML={{
+                        __html: `
               {
   "@context": "https://schema.org",
   "@graph": [
@@ -263,8 +327,8 @@ export default function ICUSetupatHome() {
 }
 
           `,
-            }}
-          />
+                    }}
+                />
             </Head>
 
 
@@ -328,7 +392,7 @@ export default function ICUSetupatHome() {
                                                     <div class="form-group">
                                                         <div class="form-icon servicesl">
                                                             <i class="far fa-pencil"></i>
-                                                            <select class="form-control" name="service" id="service" className="service" required>                                                                
+                                                            <select class="form-control" name="service" id="service" className="service" required>
                                                                 <option value="Nursing Care At Home">Nursing Care At Home</option>
                                                                 <option value="Doctor Consultation at Home">Doctor Consultation at Home</option>
                                                                 <option value="Physiotherapy at Home">Physiotherapy at Home</option>
@@ -402,9 +466,9 @@ export default function ICUSetupatHome() {
                         </div>
                     </div>
                     <div class="row g-4 slpadding">
-                   
-                            <div className="col-sm-4">
-                                <div class="blog-item wow fadeInUp" data-wow-delay=".25s">
+
+                        <div className="col-sm-4">
+                            <div class="blog-item wow fadeInUp" data-wow-delay=".25s">
                                 <div class="blog-item-img">
                                     <img src="/assets/img/medical-equipment/Medical Equipment & Furniture.webp" alt="" />
                                 </div>
@@ -414,13 +478,13 @@ export default function ICUSetupatHome() {
                                             <a href="#">Medical Equipment & Furniture</a>
                                         </h3>
                                     </div>
-                                    
+
                                 </div>
                             </div>
-                            </div>
+                        </div>
 
-                            <div className="col-sm-4">
-                                <div class="blog-item wow fadeInUp" data-wow-delay=".25s">
+                        <div className="col-sm-4">
+                            <div class="blog-item wow fadeInUp" data-wow-delay=".25s">
                                 <div class="blog-item-img">
                                     <img src="/assets/img/medical-equipment/Medical Aids.webp" alt="Medical Aids" />
                                 </div>
@@ -430,13 +494,13 @@ export default function ICUSetupatHome() {
                                             <a href="#">Medical Aids</a>
                                         </h3>
                                     </div>
-                                    
+
                                 </div>
                             </div>
-                            </div>
+                        </div>
 
-                            <div className="col-sm-4">
-                                <div class="blog-item wow fadeInUp" data-wow-delay=".25s">
+                        <div className="col-sm-4">
+                            <div class="blog-item wow fadeInUp" data-wow-delay=".25s">
                                 <div class="blog-item-img">
                                     <img src="/assets/img/medical-equipment/Medical Equipment & Furniture.webp" alt="Medical Equipment & Furniture" />
                                 </div>
@@ -448,134 +512,134 @@ export default function ICUSetupatHome() {
                                     </div>
                                 </div>
                             </div>
-                            </div>
-                            
-                        
+                        </div>
+
+
                     </div>
                 </div>
             </div>
 
-           
-        <div class="feature-area pt-100 box5inmo">
-            <div class="container">
-                <div class="feature-wrapper benifitsh3">
-                    <div class="row g-4 slpadding">
-                        <div className="col-sm-12">
-                            <div class="site-heading mb-0">
+
+            <div class="feature-area pt-100 box5inmo">
+                <div class="container">
+                    <div class="feature-wrapper benifitsh3">
+                        <div class="row g-4 slpadding">
+                            <div className="col-sm-12">
+                                <div class="site-heading mb-0">
                                     <h2 class="site-title">How To Buy/Rent Medical Equipment at <span> CareTAB.ai?</span></h2>
                                 </div>
-                        </div>                     
-                        <div class="col">
-                            <div class="feature-item bg-1 wow fadeInUp" data-wow-delay=".25s">
-                                <span class="count">01</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/nurse.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Request Equipment</h3>
-                                    <p>Call us or book online with your requirement.</p>
+                            </div>
+                            <div class="col">
+                                <div class="feature-item bg-1 wow fadeInUp" data-wow-delay=".25s">
+                                    <span class="count">01</span>
+                                    <div class="feature-icon">
+                                        <img src="/assets/img/icon/nurse.svg" alt="" />
+                                    </div>
+                                    <div class="feature-content">
+                                        <h3>Request Equipment</h3>
+                                        <p>Call us or book online with your requirement.</p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="col">
-                            <div class="feature-item bg-2 wow fadeInUp" data-wow-delay=".50s">
-                                <span class="count">02</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/institute.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Get Recommendation</h3>
-                                    <p>Our doctors suggest the right equipment</p>
+                            <div class="col">
+                                <div class="feature-item bg-2 wow fadeInUp" data-wow-delay=".50s">
+                                    <span class="count">02</span>
+                                    <div class="feature-icon">
+                                        <img src="/assets/img/icon/institute.svg" alt="" />
+                                    </div>
+                                    <div class="feature-content">
+                                        <h3>Get Recommendation</h3>
+                                        <p>Our doctors suggest the right equipment</p>
+                                    </div>
                                 </div>
                             </div>
+                            <div class="col">
+                                <div class="feature-item bg-3 wow fadeInUp" data-wow-delay=".75s">
+                                    <span class="count">03</span>
+                                    <div class="feature-icon">
+                                        <img src="/assets/img/icon/money.svg" alt="" />
+                                    </div>
+                                    <div class="feature-content">
+                                        <h3>Delivery & Setup</h3>
+                                        <p>Devices are delivered, installed, and explained.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="feature-item bg-4 wow fadeInUp" data-wow-delay="1s">
+                                    <span class="count">04</span>
+                                    <div class="feature-icon">
+                                        <img src="/assets/img/icon/support.svg" alt="" />
+                                    </div>
+                                    <div class="feature-content">
+                                        <h3>Use With Confidence</h3>
+                                        <p>24/7 support available throughout usage.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="feature-item bg-1 wow fadeInUp" data-wow-delay="1s">
+                                    <span class="count">05</span>
+                                    <div class="feature-icon">
+                                        <img src="/assets/img/icon/support.svg" alt="" />
+                                    </div>
+                                    <div class="feature-content">
+                                        <h3>Return or Purchase</h3>
+                                        <p>Rent short-term or buy for permanent use.</p>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
-                        <div class="col">
-                            <div class="feature-item bg-3 wow fadeInUp" data-wow-delay=".75s">
-                                <span class="count">03</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/money.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Delivery & Setup</h3>
-                                    <p>Devices are delivered, installed, and explained.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="feature-item bg-4 wow fadeInUp" data-wow-delay="1s">
-                                <span class="count">04</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/support.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Use With Confidence</h3>
-                                    <p>24/7 support available throughout usage.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col">
-                            <div class="feature-item bg-1 wow fadeInUp" data-wow-delay="1s">
-                                <span class="count">05</span>
-                                <div class="feature-icon">
-                                    <img src="/assets/img/icon/support.svg" alt=""/>
-                                </div>
-                                <div class="feature-content">
-                                    <h3>Return or Purchase</h3>
-                                    <p>Rent short-term or buy for permanent use.</p>
-                                </div>
-                            </div>
-                        </div>                       
-                     
                     </div>
                 </div>
             </div>
-        </div>
-        {/* <!-- Benefits --> */}
-          
+            {/* <!-- Benefits --> */}
+
 
 
             <div class="pb-100 pt-50">
                 <div class="container">
                     <div class="row">
-                        
+
                         <div class="col-lg-6">
-                           <img className="bredius" src="/assets/img/medical-equipment/Why Choose Care T.A.B Equipment Services.webp" alt="Why Choose Care Tab" />
+                            <img className="bredius" src="/assets/img/medical-equipment/Why Choose Care T.A.B Equipment Services.webp" alt="Why Choose Care Tab" />
                         </div>
 
                         <div class="col-lg-6 whycaretb pt-50 pb-50">
                             <div class="video-info wow fadeInUp insidep" data-wow-delay=".25s">
                                 <div class="site-heading mb-0">
-                                    <h2 class="site-title">Why Choose CareTAB.ai <br></br><span>Equipment Services?</span></h2>                                  
+                                    <h2 class="site-title">Why Choose CareTAB.ai <br></br><span>Equipment Services?</span></h2>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Wide range of certified medical equipment</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Home delivery, installation & demo</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Rent or buy as per your need</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Regular maintenance & technical support</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Guidance from doctors & trained staff</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>We also buy back the used equipment (exclusive for CareTAB’s users)</p>
-                                            </li>                                                                             
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Wide range of certified medical equipment</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Home delivery, installation & demo</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Rent or buy as per your need</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Regular maintenance & technical support</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Guidance from doctors & trained staff</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>We also buy back the used equipment (exclusive for CareTAB’s users)</p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -583,108 +647,111 @@ export default function ICUSetupatHome() {
             </div>
 
             <div class="cta-area">
-            <div class="container">
-                <div class="cta-wrap rounded-5 w-100">
-                    <div class="col-lg-7 mx-auto">
-                        <div class="cta-content">
-                            <h2>Make Recovery Comfortable & Stress-free</h2>
-                            <p>
-                                Whether you need to rent for a few weeks or buy for long-term use, CareTAB.ai ensures you get the right equipment without hassle.
-                            </p>
-                            <a href="#" class="theme-btn">Buy & Rent now!<i class="fas fa-arrow-right"></i></a>
+                <div class="container">
+                    <div class="cta-wrap rounded-5 w-100">
+                        <div class="col-lg-7 mx-auto">
+                            <div class="cta-content">
+                                <h2>Make Recovery Comfortable & Stress-free</h2>
+                                <p>
+                                    Whether you need to rent for a few weeks or buy for long-term use, CareTAB.ai ensures you get the right equipment without hassle.
+                                </p>
+                                <a href="#" class="theme-btn">Buy & Rent now!<i class="fas fa-arrow-right"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        {/* <!-- faq area --> */}
-        <div class="faq-area pt-100 pb-80">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
-                            <div class="site-heading mb-3">
-                                <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
-                                <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
-                            </div>                            
+            {/* <!-- faq area --> */}
+            <div class="faq-area pt-100 pb-80">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
+                                <div class="site-heading mb-3">
+                                    <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
+                                    <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="col-lg-12">
-                        <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingOne">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        <span><i class="far fa-question"></i></span> Can I rent equipment instead of buying?
-                                    </button>
-                                </h2>
-                                <div id="collapseOne" class="accordion-collapse collapse show"
-                                    aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                       Yes. CareTAB.ai offers flexible rental plans for patients who need equipment for short durations such as post-surgery recovery or temporary rehabilitation.
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingThree">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseThree" aria-expanded="false"
-                                        aria-controls="collapseThree">
-                                        <span><i class="far fa-question"></i></span> What if I need the equipment for a longer period?
-                                    </button>
-                                </h2>
-                                <div id="collapseThree" class="accordion-collapse collapse"
-                                    aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>If your need extends, you can either extend your rental plan or opt to purchase the equipment directly. Our team will guide you on the most cost-effective option.</p>
-                                        
+                        <div class="col-lg-12">
+                            <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            <span><i class="far fa-question"></i></span> Can I rent equipment instead of buying?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show"
+                                        aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            Yes. CareTAB.ai offers flexible rental plans for patients who need equipment for short durations such as post-surgery recovery or temporary rehabilitation.
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingTwo">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                        <span><i class="far fa-question"></i></span> Are the devices safe and hygienic?
-                                    </button>
-                                </h2>
-                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Absolutely. All equipment is hospital-grade, well-maintained, sanitized, and quality-checked before being delivered to your home.
-                                        </p>                                       
-                                    </div>
-                                </div>
-                            </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseThree" aria-expanded="false"
+                                            aria-controls="collapseThree">
+                                            <span><i class="far fa-question"></i></span> What if I need the equipment for a longer period?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse"
+                                        aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>If your need extends, you can either extend your rental plan or opt to purchase the equipment directly. Our team will guide you on the most cost-effective option.</p>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFour">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                                        <span><i class="far fa-question"></i></span> Is there a deposit for rented equipment?
-                                    </button>
-                                </h2>
-                                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Yes, some devices may require a refundable security deposit, depending on the equipment type and rental duration. Our team will share all details upfront.
-                                        </p>                                       
+                                        </div>
                                     </div>
                                 </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            <span><i class="far fa-question"></i></span> Are the devices safe and hygienic?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Absolutely. All equipment is hospital-grade, well-maintained, sanitized, and quality-checked before being delivered to your home.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                            <span><i class="far fa-question"></i></span> Is there a deposit for rented equipment?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Yes, some devices may require a refundable security deposit, depending on the equipment type and rental duration. Our team will share all details upfront.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
                             </div>
-                    
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        {/* <!-- faq area end --> */}
+            {/* <!-- faq area end --> */}
+
+            {/* <!-- related blog slider --> */}
+            <RelatedBlogs posts={relatedPosts} />
 
 
 
