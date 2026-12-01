@@ -109,14 +109,14 @@ const SingleBlog = ({ posts, posts5, cat }) => {
     <>
       <Head>
         <title>
-          {posts?.title?.rendered || "Blog"} - Curewith3D
+          {posts?.title?.rendered || "Blog"} - CareTab.ai
         </title>
 
         <meta
           name="description"
           content={
             posts?.yoast_head_json?.og_description ||
-            "Curewith3D Blog"
+            "CareTab.ai Blog"
           }
         />
 
@@ -165,16 +165,16 @@ const SingleBlog = ({ posts, posts5, cat }) => {
                             })}</li>
                           </ul>
                         </div>
-                        
+
                       </div>
                       <div class="blog-details">
                         <h1 class="blog-details-title mb-20">
                           <div dangerouslySetInnerHTML={{ __html: posts.title.rendered }} />
                         </h1>
-                       <div
-                        className="blog-content"
-                        dangerouslySetInnerHTML={{ __html: posts?.content?.rendered || "" }}
-                      />
+                        <div
+                          className="blog-content"
+                          dangerouslySetInnerHTML={{ __html: posts?.content?.rendered || "" }}
+                        />
                         <hr />
                       </div>
 
