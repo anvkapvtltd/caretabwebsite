@@ -109,14 +109,14 @@ const SingleBlog = ({ posts, posts5, cat }) => {
     <>
       <Head>
         <title>
-          {posts?.title?.rendered || "Blog"} - CareTab.ai
+          {posts?.title?.rendered || "Blog"} - CareTAB.ai
         </title>
 
         <meta
           name="description"
           content={
             posts?.yoast_head_json?.og_description ||
-            "CareTab.ai Blog"
+            "CareTAB.ai Blog"
           }
         />
 
