@@ -208,8 +208,8 @@ const SingleBlog = ({ posts, posts5, cat }) => {
                       {/* <span className="site-title-tagline">
                         <i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs
                       </span> */}
-                      <h2 className="site-title my-3 pb-20">
-                        Frequently Asked <span>Questions</span> (FAQs)
+                      <h2 className=" my-3 pb-20">
+                        FAQ
                       </h2>
                     </div>
 
