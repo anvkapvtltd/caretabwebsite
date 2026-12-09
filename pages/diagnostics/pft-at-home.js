@@ -7,13 +7,74 @@ import Slider from "react-slick";
 import { useState } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import Link from 'next/link'
+import RelatedBlogs from "@/components/RelatedBlogs";
 
 
 
+// WordPress category slug (isi category ke saare blogs yaha dikhenge)
+const SERVICE_CATEGORY_SLUG = "pft-at-home"
+
+export async function getServerSideProps({ res: serverRes }) {
+    // Browser/CDN is page ko cache na kare
+    serverRes.setHeader("Cache-Control", "no-store, max-age=0")
+
+    const API = "https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&per_page=100"
+    const options = {
+        cache: "no-store",
+        headers: {
+            Accept: "application/json",
+            "User-Agent": "Next.js Server",
+        },
+    }
+
+    try {
+        // Page 1 fetch karo, total pages header se pata karo
+        const firstRes = await fetch(`${API}&page=1`, options)
+        const firstPosts = await firstRes.json()
+        const totalPages = Number(firstRes.headers.get("X-WP-TotalPages")) || 1
+
+        // Baaki pages ek saath (parallel) fetch karo -> ek hi baar me saare blogs
+        const restPages = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, i) =>
+                fetch(`${API}&page=${i + 2}`, options)
+                    .then((r) => r.json())
+                    .catch(() => [])
+            )
+        )
+
+        const allPosts = [firstPosts, ...restPages].flatMap((p) => (Array.isArray(p) ? p : []))
+
+        // Service se Blogs filter karo
+        const relatedPosts = allPosts
+            .filter((post) =>
+                (post?._embedded?.["wp:term"] || [])
+                    .flat()
+                    .some((t) => t?.taxonomy === "category" && t?.slug === SERVICE_CATEGORY_SLUG)
+            )
+            // Sirf zaroori fields bhejo taaki page ka payload halka rahe
+            .map((post) => ({
+                id: post.id,
+                slug: post.slug,
+                date: post.date,
+                title: post?.title?.rendered || "",
+                excerpt: post?.excerpt?.rendered || "",
+                image: post?.yoast_head_json?.og_image?.[0]?.url || "/placeholder.jpg",
+                author: post?.yoast_head_json?.author || "",
+            }))
+
+        return {
+            props: { relatedPosts },
+        }
+    } catch (error) {
+        return {
+            props: { relatedPosts: [] },
+        }
+    }
+}
 
 
 
-export default function ICUSetupatHome() {
+export default function ICUSetupatHome({ relatedPosts = [] }) {
     const [selectedService, setSelectedService] = useState(''); // Initial empty selection
 
     const registerUser = async event => {
@@ -179,11 +240,11 @@ export default function ICUSetupatHome() {
                 <title>PFT Test at Home | Lung Function & Spirometry Test | CareTAB.ai</title>
                 <meta name="description" content="Book PFT Test at Home with CareTAB.ai for accurate lung function and respiratory health assessment. Get spirometry and pulmonary function testing at home for asthma, COPD, and breathing disorders in Delhi NCR. " />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <link rel="icon" href="/favicon.ico" />               
+                <link rel="icon" href="/favicon.ico" />
                 <link rel="stylesheet" href="/assets/css/lft.css" />
                 <script type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: `
+                    dangerouslySetInnerHTML={{
+                        __html: `
               {
   "@context": "https://schema.org",
   "@graph": [
@@ -263,8 +324,8 @@ export default function ICUSetupatHome() {
 }
 
           `,
-            }}
-          />
+                    }}
+                />
             </Head>
 
 
@@ -280,7 +341,7 @@ export default function ICUSetupatHome() {
                                             <i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i>X-Ray</h6> */}
 
                                         <h1 className="hero-title wow fadeInRight" data-delay=".50s">
-                                             PFT At Home
+                                            PFT At Home
                                         </h1>
 
                                         <div className="hero-btn wow fadeInUp" data-delay="1s">
@@ -328,7 +389,7 @@ export default function ICUSetupatHome() {
                                                     <div class="form-group">
                                                         <div class="form-icon servicesl">
                                                             <i class="far fa-pencil"></i>
-                                                            <select class="form-control" name="service" id="service" className="service" required>                                                                
+                                                            <select class="form-control" name="service" id="service" className="service" required>
                                                                 <option value="Nursing Care At Home">Nursing Care At Home</option>
                                                                 <option value="Doctor Consultation at Home">Doctor Consultation at Home</option>
                                                                 <option value="Physiotherapy at Home">Physiotherapy at Home</option>
@@ -366,7 +427,7 @@ export default function ICUSetupatHome() {
                 </div>
             </div>
 
-            
+
 
             <div class="video-area pb-100 pt-50">
                 <div class="container">
@@ -376,21 +437,21 @@ export default function ICUSetupatHome() {
                                 <div class="site-heading mb-0">
                                     <h2 class="site-title">Comprehensive Respiratory <span>Health Testing </span> at Your Doorstep </h2>
                                     <p className="text-justify">
-                                        CareTAB.ai offers reliable PFT tests at home services that help evaluate lung health and breathing performance without the need to visit a hospital or diagnostic center. Using advanced portable equipment, our trained healthcare professionals conduct respiratory assessments in the comfort of your home, ensuring convenience, accuracy, and patient comfort. 
+                                        CareTAB.ai offers reliable PFT tests at home services that help evaluate lung health and breathing performance without the need to visit a hospital or diagnostic center. Using advanced portable equipment, our trained healthcare professionals conduct respiratory assessments in the comfort of your home, ensuring convenience, accuracy, and patient comfort.
                                     </p>
 
                                     <p className="text-justify">
-                                        A Pulmonary function test is commonly recommended for individuals experiencing shortness of breath, chronic cough, wheezing, asthma symptoms, or other respiratory concerns. These tests provide valuable insights into how effectively the lungs are working and help healthcare providers diagnose, monitor, and manage various breathing disorders. 
+                                        A Pulmonary function test is commonly recommended for individuals experiencing shortness of breath, chronic cough, wheezing, asthma symptoms, or other respiratory concerns. These tests provide valuable insights into how effectively the lungs are working and help healthcare providers diagnose, monitor, and manage various breathing disorders.
                                     </p>
                                     <p className="text-justify">
-                                        Our comprehensive Lung function test services support the evaluation of conditions such as asthma, COPD, bronchitis, pulmonary fibrosis, and other respiratory diseases. The results help doctors develop appropriate treatment plans and track disease progression over time. 
-                                    </p>                                   
+                                        Our comprehensive Lung function test services support the evaluation of conditions such as asthma, COPD, bronchitis, pulmonary fibrosis, and other respiratory diseases. The results help doctors develop appropriate treatment plans and track disease progression over time.
+                                    </p>
                                 </div>
                                 <a href="tel:+91-7891-444-333" class="theme-btn mt-30">Call for PFT <i class="fas fa-arrow-right"></i></a>
                             </div>
                         </div>
                         <div class="col-lg-6 lftred">
-                            
+
                         </div>
                     </div>
                 </div>
@@ -400,236 +461,242 @@ export default function ICUSetupatHome() {
             <div class="pb-70 pt-50 lightdarkbg">
                 <div class="container">
                     <div class="row align-items-center">
-                        
+
                         <div class="col-lg-6">
-                           <img className="imgborderwi" src="/assets/img/lft/comm.webp" alt="ICU Nurses" />
+                            <img className="imgborderwi" src="/assets/img/lft/comm.webp" alt="ICU Nurses" />
                         </div>
 
                         <div class="col-lg-6 pt-50 pb-50">
                             <div class="video-info wow fadeInUp insidep" data-wow-delay=".25s">
                                 <div class="site-heading mb-0">
-                                    <h2 class="site-title">Common Uses of Home Pulmonary Testing </h2>                                  
+                                    <h2 class="site-title">Common Uses of Home Pulmonary Testing </h2>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Asthma diagnosis and monitoring </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>COPD assessment and management </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Evaluation of chronic cough and breathing difficulties </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Pre-operative respiratory assessment </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Post-COVID lung health evaluation</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Routine pulmonary health screening </p>
-                                            </li>                                                                                                                  
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Asthma diagnosis and monitoring </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>COPD assessment and management </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Evaluation of chronic cough and breathing difficulties </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Pre-operative respiratory assessment </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Post-COVID lung health evaluation</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Routine pulmonary health screening </p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-<br></br>
-<br></br>
+            <br></br>
+            <br></br>
             <div class="cta-area">
-            <div class="container">
-                <div class="cta-wrap rounded-5 w-100">
-                    <div class="col-lg-9 mx-auto">
-                        <div class="cta-content">
-                            <h2>Breathe Easier With Professional Lung Health Testing </h2>
-                            <p>
-                                Call 7891444333 to schedule your lung function test today. 
-                            </p>
-                            <a href="tel:+91-7891444333" class="theme-btn">Call us now<i class="fas fa-arrow-right"></i></a>
+                <div class="container">
+                    <div class="cta-wrap rounded-5 w-100">
+                        <div class="col-lg-9 mx-auto">
+                            <div class="cta-content">
+                                <h2>Breathe Easier With Professional Lung Health Testing </h2>
+                                <p>
+                                    Call 7891444333 to schedule your lung function test today.
+                                </p>
+                                <a href="tel:+91-7891444333" class="theme-btn">Call us now<i class="fas fa-arrow-right"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-<br></br><br></br>
-         <div class="pb-70 pt-50 lightdarkbg">
+            <br></br><br></br>
+            <div class="pb-70 pt-50 lightdarkbg">
                 <div class="container">
                     <div class="row">
-                        
+
                         <div class="col-lg-6">
-                           <img className="imgborderwi" src="/assets/img/lft/why.webp" alt="ICU Nurses" />
+                            <img className="imgborderwi" src="/assets/img/lft/why.webp" alt="ICU Nurses" />
                         </div>
 
                         <div class="col-lg-6 whycaretb pt-50 pb-50">
                             <div class="video-info wow fadeInUp insidep" data-wow-delay=".25s">
                                 <div class="site-heading mb-0">
-                                    <h3 class="site-title">Why Choose CareTAB.ai Services?</h3>                                  
+                                    <h3 class="site-title">Why Choose CareTAB.ai Services?</h3>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Convenient doorstep respiratory diagnostics.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Advanced portable equipment for accurate testing.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Experienced healthcare professionals and trained technicians.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Comfortable testing in a familiar home environment.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Accurate reports reviewed by qualified experts.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Suitable for elderly patients and individuals with mobility limitations.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Reduced hospital visits and waiting times.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Timely appointment scheduling across Delhi NCR.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Hygienic procedures with patient-first care.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Trusted home healthcare solutions for comprehensive respiratory assessment.</p>
-                                            </li>                                                                                                                                                        
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Convenient doorstep respiratory diagnostics.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Advanced portable equipment for accurate testing.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Experienced healthcare professionals and trained technicians.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Comfortable testing in a familiar home environment.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Accurate reports reviewed by qualified experts.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Suitable for elderly patients and individuals with mobility limitations.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Reduced hospital visits and waiting times.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Timely appointment scheduling across Delhi NCR.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Hygienic procedures with patient-first care.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Trusted home healthcare solutions for comprehensive respiratory assessment.</p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-        {/* <!-- faq area --> */}
-        <div class="faq-area pt-100 pb-80">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
-                            <div class="site-heading mb-3">
-                                <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
-                                <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
-                            </div>                            
+
+            {/* <!-- related blog slider --> */}
+            <div class="mt-50">
+                <RelatedBlogs posts={relatedPosts} />
+            </div>
+
+            {/* <!-- faq area --> */}
+            <div class="faq-area pt-100 pb-80">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
+                                <div class="site-heading mb-3">
+                                    <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
+                                    <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="col-lg-12">
-                        <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingOne">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        <span><i class="far fa-question"></i></span> What is a PFT test at home?
-                                    </button>
-                                </h2>
-                                <div id="collapseOne" class="accordion-collapse collapse show"
-                                    aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                       A PFT test at home evaluates lung performance and breathing capacity using portable respiratory diagnostic equipment. 
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingThree">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseThree" aria-expanded="false"
-                                        aria-controls="collapseThree">
-                                        <span><i class="far fa-question"></i></span> What conditions can a pulmonary function test help diagnose? 
-                                    </button>
-                                </h2>
-                                <div id="collapseThree" class="accordion-collapse collapse"
-                                    aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            A pulmonary function test helps assess asthma, COPD, chronic bronchitis, pulmonary fibrosis, and other respiratory disorders. 
-                                        </p>
+                        <div class="col-lg-12">
+                            <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            <span><i class="far fa-question"></i></span> What is a PFT test at home?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show"
+                                        aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            A PFT test at home evaluates lung performance and breathing capacity using portable respiratory diagnostic equipment.
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingTwo">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                        <span><i class="far fa-question"></i></span> What is included in a spirometry test at home?
-                                    </button>
-                                </h2>
-                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            A spirometry test at home measures airflow, breathing strength, and lung capacity to evaluate respiratory health. 
-                                        </p>                                       
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseThree" aria-expanded="false"
+                                            aria-controls="collapseThree">
+                                            <span><i class="far fa-question"></i></span> What conditions can a pulmonary function test help diagnose?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse"
+                                        aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                A pulmonary function test helps assess asthma, COPD, chronic bronchitis, pulmonary fibrosis, and other respiratory disorders.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFour">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                                        <span><i class="far fa-question"></i></span> Why is a lung capacity test at home recommended?
-                                    </button>
-                                </h2>
-                                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            A lung capacity test at home helps doctors assess breathing efficiency and monitor chronic respiratory conditions. 
-                                        </p>                                       
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            <span><i class="far fa-question"></i></span> What is included in a spirometry test at home?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                A spirometry test at home measures airflow, breathing strength, and lung capacity to evaluate respiratory health.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFive">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-                                        <span><i class="far fa-question"></i></span> How should I prepare for a lung function test?
-                                    </button>
-                                </h2>
-                                <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Patients may be advised to avoid smoking, heavy meals, or certain medications before testing, depending on physician recommendations.
-                                        </p>                                       
-                                    </div>
-                                </div>
-                            </div>
 
-                            
-                    
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                            <span><i class="far fa-question"></i></span> Why is a lung capacity test at home recommended?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                A lung capacity test at home helps doctors assess breathing efficiency and monitor chronic respiratory conditions.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFive">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                            <span><i class="far fa-question"></i></span> How should I prepare for a lung function test?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Patients may be advised to avoid smoking, heavy meals, or certain medications before testing, depending on physician recommendations.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        {/* <!-- faq area end --> */}
+            {/* <!-- faq area end --> */}
 
 
 

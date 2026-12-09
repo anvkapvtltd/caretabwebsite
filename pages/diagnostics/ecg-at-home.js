@@ -7,13 +7,75 @@ import Slider from "react-slick";
 import { useState } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import Link from 'next/link'
+import RelatedBlogs from "@/components/RelatedBlogs";
+
+
+
+// WordPress category slug (isi category ke saare blogs yaha dikhenge)
+const SERVICE_CATEGORY_SLUG = "ecg-at-home"
+
+export async function getServerSideProps({ res: serverRes }) {
+    // Browser/CDN is page ko cache na kare
+    serverRes.setHeader("Cache-Control", "no-store, max-age=0")
+
+    const API = "https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&per_page=100"
+    const options = {
+        cache: "no-store",
+        headers: {
+            Accept: "application/json",
+            "User-Agent": "Next.js Server",
+        },
+    }
+
+    try {
+        // Page 1 fetch karo, total pages header se pata karo
+        const firstRes = await fetch(`${API}&page=1`, options)
+        const firstPosts = await firstRes.json()
+        const totalPages = Number(firstRes.headers.get("X-WP-TotalPages")) || 1
+
+        // Baaki pages ek saath (parallel) fetch karo -> ek hi baar me saare blogs
+        const restPages = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, i) =>
+                fetch(`${API}&page=${i + 2}`, options)
+                    .then((r) => r.json())
+                    .catch(() => [])
+            )
+        )
+
+        const allPosts = [firstPosts, ...restPages].flatMap((p) => (Array.isArray(p) ? p : []))
+
+        // Service se Blogs filter karo
+        const relatedPosts = allPosts
+            .filter((post) =>
+                (post?._embedded?.["wp:term"] || [])
+                    .flat()
+                    .some((t) => t?.taxonomy === "category" && t?.slug === SERVICE_CATEGORY_SLUG)
+            )
+            // Sirf zaroori fields bhejo taaki page ka payload halka rahe
+            .map((post) => ({
+                id: post.id,
+                slug: post.slug,
+                date: post.date,
+                title: post?.title?.rendered || "",
+                excerpt: post?.excerpt?.rendered || "",
+                image: post?.yoast_head_json?.og_image?.[0]?.url || "/placeholder.jpg",
+                author: post?.yoast_head_json?.author || "",
+            }))
+
+        return {
+            props: { relatedPosts },
+        }
+    } catch (error) {
+        return {
+            props: { relatedPosts: [] },
+        }
+    }
+}
 
 
 
 
-
-
-export default function ICUSetupatHome() {
+export default function ICUSetupatHome({ relatedPosts = [] }) {
     const [selectedService, setSelectedService] = useState(''); // Initial empty selection
 
     const registerUser = async event => {
@@ -179,11 +241,11 @@ export default function ICUSetupatHome() {
                 <title>ECG Test at Home in Delhi & Gurgaon | Quick Report | CareTAB.ai </title>
                 <meta name="description" content="Book ECG (Electrocardiogram) test at home in Delhi & Gurgaon with CareTAB.ai. 12-lead ECG, accurate cardiac reports in 24 hrs. Affordable, non-invasive. Call 7891444333. " />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <link rel="icon" href="/favicon.ico" />               
+                <link rel="icon" href="/favicon.ico" />
                 <link rel="stylesheet" href="/assets/css/ecg-at-home.css" />
                 <script type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: `
+                    dangerouslySetInnerHTML={{
+                        __html: `
               {
   "@context": "https://schema.org",
   "@graph": [
@@ -263,8 +325,8 @@ export default function ICUSetupatHome() {
 }
 
           `,
-            }}
-          />
+                    }}
+                />
             </Head>
 
 
@@ -280,7 +342,7 @@ export default function ICUSetupatHome() {
                                             <i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i>X-Ray</h6> */}
 
                                         <h1 className="hero-title wow fadeInRight" data-delay=".50s">
-                                             ECG at Home 
+                                            ECG at Home
                                         </h1>
 
                                         <div className="hero-btn wow fadeInUp" data-delay="1s">
@@ -328,9 +390,9 @@ export default function ICUSetupatHome() {
                                                     <div class="form-group">
                                                         <div class="form-icon servicesl">
                                                             <i class="far fa-pencil"></i>
-                                                            <select class="form-control" name="service" id="service" className="service" required>                                                                
+                                                            <select class="form-control" name="service" id="service" className="service" required>
                                                                 <option value="Diagnostics at Home">Diagnostics at Home</option>
-                                                                <option value="X-Ray at Home">X-Ray at Home</option>                                                                
+                                                                <option value="X-Ray at Home">X-Ray at Home</option>
                                                                 <option value="Sleep Study at Home">Sleep Study at Home</option>
                                                                 <option value="ECG at Home" selected>ECG at Home</option>
                                                             </select>
@@ -363,7 +425,7 @@ export default function ICUSetupatHome() {
                 </div>
             </div>
 
-            
+
 
             <div class="video-area pb-100 pt-50">
                 <div class="container">
@@ -373,21 +435,21 @@ export default function ICUSetupatHome() {
                                 <div class="site-heading mb-0">
                                     <h2 class="site-title">Professional <span>Heart Monitoring</span> at Your Doorstep</h2>
                                     <p className="text-justify">
-                                        CareTAB.ai offers reliable ECG at home services designed to make cardiac diagnostics more accessible, convenient, and comfortable. Whether you are experiencing chest discomfort, irregular heartbeat, dizziness, palpitations, or require routine cardiac monitoring, our trained healthcare professionals bring advanced ECG equipment directly to your home. 
+                                        CareTAB.ai offers reliable ECG at home services designed to make cardiac diagnostics more accessible, convenient, and comfortable. Whether you are experiencing chest discomfort, irregular heartbeat, dizziness, palpitations, or require routine cardiac monitoring, our trained healthcare professionals bring advanced ECG equipment directly to your home.
                                     </p>
 
                                     <p className="text-justify">
-                                        An ECG test at home is a quick, painless, and non-invasive procedure that records the electrical activity of the heart and helps doctors evaluate heart rhythm and overall cardiac health. This service is especially beneficial for senior citizens, post-operative patients, individuals with mobility limitations, and those requiring immediate heart assessment without visiting a hospital. 
+                                        An ECG test at home is a quick, painless, and non-invasive procedure that records the electrical activity of the heart and helps doctors evaluate heart rhythm and overall cardiac health. This service is especially beneficial for senior citizens, post-operative patients, individuals with mobility limitations, and those requiring immediate heart assessment without visiting a hospital.
                                     </p>
                                     <p className="text-justify">
                                         Our doorstep diagnostic services ensure timely testing, professional support, and accurate reporting reviewed by qualified medical experts. Patients searching for an ECG test near me can now access trusted cardiac care from the comfort and safety of their homes.
-                                    </p>                                   
+                                    </p>
                                 </div>
                                 <a href="tel:+91-7891-444-333" class="theme-btn mt-30">Call for ECG <i class="fas fa-arrow-right"></i></a>
                             </div>
                         </div>
                         <div class="col-lg-6 professional-Heart-Monitoring ">
-                            
+
                         </div>
                     </div>
                 </div>
@@ -399,7 +461,7 @@ export default function ICUSetupatHome() {
                         <div class="col-lg-10 mx-auto">
                             <div class="site-heading text-center">
                                 {/* <span class="site-title-tagline"><i class="far fa-house-chimney-heart"></i> Living Options</span> */}
-                                <h2 class="site-title">Common Reasons for <span>ECG Testing</span></h2>                              
+                                <h2 class="site-title">Common Reasons for <span>ECG Testing</span></h2>
                             </div>
                         </div>
                     </div>
@@ -416,7 +478,7 @@ export default function ICUSetupatHome() {
                                         </h3>
                                     </div>
                                     <p>
-                                         Helps assess potential cardiac abnormalities and heart-related symptoms. 
+                                        Helps assess potential cardiac abnormalities and heart-related symptoms.
                                     </p>
                                 </div>
                             </div>
@@ -431,7 +493,7 @@ export default function ICUSetupatHome() {
                                         </h3>
                                     </div>
                                     <p>
-                                        Detects rhythm disturbances and supports early diagnosis. 
+                                        Detects rhythm disturbances and supports early diagnosis.
                                     </p>
                                 </div>
                             </div>
@@ -491,7 +553,7 @@ export default function ICUSetupatHome() {
                                         </h3>
                                     </div>
                                     <p>
-                                        Quick access to professional testing when immediate evaluation is needed. 
+                                        Quick access to professional testing when immediate evaluation is needed.
                                     </p>
                                 </div>
                             </div>
@@ -499,69 +561,69 @@ export default function ICUSetupatHome() {
                     </div>
                 </div>
             </div>
- 
 
 
-          
+
+
 
 
             <div class="pb-100 pt-50">
                 <div class="container">
                     <div class="row">
-                        
+
                         <div class="col-lg-6">
-                           <img className="imgborderwi" src="/assets/img/ecg/why.webp" alt="ICU Nurses" />
+                            <img className="imgborderwi" src="/assets/img/ecg/why.webp" alt="ICU Nurses" />
                         </div>
 
                         <div class="col-lg-6 whycaretb pt-50 pb-50">
                             <div class="video-info wow fadeInUp insidep" data-wow-delay=".25s">
                                 <div class="site-heading mb-0">
-                                    <h2 class="site-title">Why Choose CareTAB.ai Services? </h2>                                  
+                                    <h2 class="site-title">Why Choose CareTAB.ai Services? </h2>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Fast and convenient ECG at home Delhi services. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Professional doorstep diagnostics by trained healthcare staff. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Accurate 12-lead ECG testing using advanced equipment. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Detailed reports reviewed by experienced medical professionals. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Non-invasive, safe, and painless procedure. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Ideal for elderly, bedridden, and high-risk cardiac patients. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Timely appointments and quick report turnaround. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Trusted ECG at home Gurgaon support for patients and families. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Affordable pricing with transparent service delivery. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Reliable home healthcare solutions across Delhi NCR. </p>
-                                            </li>                                                                                                                    
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Fast and convenient ECG at home Delhi services. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Professional doorstep diagnostics by trained healthcare staff. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Accurate 12-lead ECG testing using advanced equipment. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Detailed reports reviewed by experienced medical professionals. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Non-invasive, safe, and painless procedure. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Ideal for elderly, bedridden, and high-risk cardiac patients. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Timely appointments and quick report turnaround. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Trusted ECG at home Gurgaon support for patients and families. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Affordable pricing with transparent service delivery. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Reliable home healthcare solutions across Delhi NCR. </p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -569,127 +631,133 @@ export default function ICUSetupatHome() {
             </div>
 
             <div class="cta-area">
-            <div class="container">
-                <div class="cta-wrap rounded-5 w-100">
-                    <div class="col-lg-7 mx-auto">
-                        <div class="cta-content">
-                            <h2>Prioritize Your Heart Health From Home</h2>
-                            <p>
-                                Call 7891444333 to book your ECG at home today. 
-                            </p>
-                            <a href="tel:+91-7891444333" class="theme-btn">Call us now<i class="fas fa-arrow-right"></i></a>
+                <div class="container">
+                    <div class="cta-wrap rounded-5 w-100">
+                        <div class="col-lg-7 mx-auto">
+                            <div class="cta-content">
+                                <h2>Prioritize Your Heart Health From Home</h2>
+                                <p>
+                                    Call 7891444333 to book your ECG at home today.
+                                </p>
+                                <a href="tel:+91-7891444333" class="theme-btn">Call us now<i class="fas fa-arrow-right"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        {/* <!-- faq area --> */}
-        <div class="faq-area pt-100 pb-80">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
-                            <div class="site-heading mb-3">
-                                <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
-                                <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
-                            </div>                            
+            {/* <!-- related blog slider --> */}
+            <div class="mt-50">
+                  <RelatedBlogs posts={relatedPosts} />
+            </div>
+          
+
+            {/* <!-- faq area --> */}
+            <div class="faq-area pt-100 pb-80">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
+                                <div class="site-heading mb-3">
+                                    <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
+                                    <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="col-lg-12">
-                        <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingOne">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        <span><i class="far fa-question"></i></span> What is an ECG test at home?
-                                    </button>
-                                </h2>
-                                <div id="collapseOne" class="accordion-collapse collapse show"
-                                    aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                       An ECG test at home records the electrical activity of the heart using portable equipment and helps identify heart rhythm abnormalities and cardiac conditions. 
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingThree">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseThree" aria-expanded="false"
-                                        aria-controls="collapseThree">
-                                        <span><i class="far fa-question"></i></span> How long does an ECG at home take?
-                                    </button>
-                                </h2>
-                                <div id="collapseThree" class="accordion-collapse collapse"
-                                    aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>P
-                                            The procedure usually takes 10–15 minutes, while report generation may vary depending on the clinical requirement. 
-                                        </p>
+                        <div class="col-lg-12">
+                            <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            <span><i class="far fa-question"></i></span> What is an ECG test at home?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show"
+                                        aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            An ECG test at home records the electrical activity of the heart using portable equipment and helps identify heart rhythm abnormalities and cardiac conditions.
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingTwo">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                        <span><i class="far fa-question"></i></span> Who should consider a heart test at home?
-                                    </button>
-                                </h2>
-                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Individuals experiencing chest pain, palpitations, dizziness, shortness of breath, or those requiring routine cardiac monitoring can benefit from a heart test at home. 
-                                        </p>                                       
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseThree" aria-expanded="false"
+                                            aria-controls="collapseThree">
+                                            <span><i class="far fa-question"></i></span> How long does an ECG at home take?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse"
+                                        aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>P
+                                                The procedure usually takes 10–15 minutes, while report generation may vary depending on the clinical requirement.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFour">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                                        <span><i class="far fa-question"></i></span> Is ECG at home available in Delhi and Gurgaon? 
-                                    </button>
-                                </h2>
-                                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Yes. CareTAB.ai provides ECG at home Delhi and ECG at home Gurgaon services through trained healthcare professionals. 
-                                        </p>                                       
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            <span><i class="far fa-question"></i></span> Who should consider a heart test at home?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Individuals experiencing chest pain, palpitations, dizziness, shortness of breath, or those requiring routine cardiac monitoring can benefit from a heart test at home.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFive">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-                                        <span><i class="far fa-question"></i></span> Is an ECG test painful?
-                                    </button>
-                                </h2>
-                                <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            No. An ECG is a completely non-invasive and painless diagnostic procedure.
-                                        </p>                                       
-                                    </div>
-                                </div>
-                            </div>
 
-                            
-                    
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                            <span><i class="far fa-question"></i></span> Is ECG at home available in Delhi and Gurgaon?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Yes. CareTAB.ai provides ECG at home Delhi and ECG at home Gurgaon services through trained healthcare professionals.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFive">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                            <span><i class="far fa-question"></i></span> Is an ECG test painful?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                No. An ECG is a completely non-invasive and painless diagnostic procedure.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        {/* <!-- faq area end --> */}
+            {/* <!-- faq area end --> */}
 
 
 

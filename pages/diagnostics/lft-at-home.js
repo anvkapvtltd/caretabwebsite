@@ -179,11 +179,11 @@ export default function ICUSetupatHome() {
                 <title>LFT Test at Home | Lung Function & Spirometry Test | CareTAB.ai</title>
                 <meta name="description" content="Book LFT Test at Home with CareTAB.ai for accurate lung function and respiratory health assessment. Get spirometry and pulmonary function testing at home for asthma, COPD, and breathing disorders in Delhi NCR. " />
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
-                <link rel="icon" href="/favicon.ico" />               
+                <link rel="icon" href="/favicon.ico" />
                 <link rel="stylesheet" href="/assets/css/lft.css" />
                 <script type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: `
+                    dangerouslySetInnerHTML={{
+                        __html: `
               {
   "@context": "https://schema.org",
   "@graph": [
@@ -263,8 +263,8 @@ export default function ICUSetupatHome() {
 }
 
           `,
-            }}
-          />
+                    }}
+                />
             </Head>
 
 
@@ -280,7 +280,7 @@ export default function ICUSetupatHome() {
                                             <i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i>X-Ray</h6> */}
 
                                         <h1 className="hero-title wow fadeInRight" data-delay=".50s">
-                                             LFT At Home
+                                            LFT At Home
                                         </h1>
 
                                         <div className="hero-btn wow fadeInUp" data-delay="1s">
@@ -328,7 +328,7 @@ export default function ICUSetupatHome() {
                                                     <div class="form-group">
                                                         <div class="form-icon servicesl">
                                                             <i class="far fa-pencil"></i>
-                                                            <select class="form-control" name="service" id="service" className="service" required>                                                                
+                                                            <select class="form-control" name="service" id="service" className="service" required>
                                                                 <option value="Nursing Care At Home">Nursing Care At Home</option>
                                                                 <option value="Doctor Consultation at Home">Doctor Consultation at Home</option>
                                                                 <option value="Physiotherapy at Home">Physiotherapy at Home</option>
@@ -366,7 +366,7 @@ export default function ICUSetupatHome() {
                 </div>
             </div>
 
-            
+
 
             <div class="video-area pb-100 pt-50">
                 <div class="container">
@@ -381,13 +381,13 @@ export default function ICUSetupatHome() {
                                     <p className="text-justify">
                                         A liver function test at home helps evaluate the health and performance of your liver by measuring important enzymes, proteins, and bilirubin levels in the blood. Doctors commonly recommend this test to diagnose liver disorders, monitor existing liver conditions, assess medication effects, or investigate symptoms such as fatigue, jaundice, abdominal pain, and unexplained weight loss.</p>
                                     <p className="text-justify">
-                                        Patients looking for an at home liver test benefit from professional sample collection, accurate laboratory analysis, and complete convenience. Whether you require a routine health screening or a physician-recommended liver test at home, CareTAB.ai ensures dependable diagnostic support with minimal disruption to your daily routine.</p>                                   
+                                        Patients looking for an at home liver test benefit from professional sample collection, accurate laboratory analysis, and complete convenience. Whether you require a routine health screening or a physician-recommended liver test at home, CareTAB.ai ensures dependable diagnostic support with minimal disruption to your daily routine.</p>
                                 </div>
                                 <a href="tel:+91-7891-444-333" class="theme-btn mt-30">Call for LFT <i class="fas fa-arrow-right"></i></a>
                             </div>
                         </div>
                         <div class="col-lg-6 lftred2">
-                            
+
                         </div>
                     </div>
                 </div>
@@ -397,234 +397,234 @@ export default function ICUSetupatHome() {
             <div class="pb-70 pt-50 lightdarkbg">
                 <div class="container">
                     <div class="row align-items-center">
-                        
+
                         <div class="col-lg-6">
-                           <img className="imgborderwi" src="/assets/img/lft/common.webp" alt="ICU Nurses" />
+                            <img className="imgborderwi" src="/assets/img/lft/common.webp" alt="ICU Nurses" />
                         </div>
 
                         <div class="col-lg-6 pt-50 pb-50">
                             <div class="video-info wow fadeInUp insidep" data-wow-delay=".25s">
                                 <div class="site-heading mb-0">
-                                    <h2 class="site-title">Common Reasons for Liver Function Testing</h2>                                  
+                                    <h2 class="site-title">Common Reasons for Liver Function Testing</h2>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Routine preventive health check-ups</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Evaluation of liver disease symptoms</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Monitoring fatty liver and hepatitis </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Assessing medication-related liver effects</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Alcohol-related liver health assessment</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Ongoing liver condition management</p>
-                                            </li>                                                                                                                  
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Routine preventive health check-ups</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Evaluation of liver disease symptoms</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Monitoring fatty liver and hepatitis </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Assessing medication-related liver effects</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Alcohol-related liver health assessment</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Ongoing liver condition management</p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-<br></br>
-<br></br>
+            <br></br>
+            <br></br>
             <div class="cta-area">
-            <div class="container">
-                <div class="cta-wrap rounded-5 w-100">
-                    <div class="col-lg-9 mx-auto">
-                        <div class="cta-content">
-                            <h2>Monitor Your Liver Health Without Leaving Home</h2>
-                            <p>
-                                Call 7891444333 to schedule your liver function test today.
-                            </p>
-                            <a href="tel:+91-7891444333" class="theme-btn">Call us now<i class="fas fa-arrow-right"></i></a>
+                <div class="container">
+                    <div class="cta-wrap rounded-5 w-100">
+                        <div class="col-lg-9 mx-auto">
+                            <div class="cta-content">
+                                <h2>Monitor Your Liver Health Without Leaving Home</h2>
+                                <p>
+                                    Call 7891444333 to schedule your liver function test today.
+                                </p>
+                                <a href="tel:+91-7891444333" class="theme-btn">Call us now<i class="fas fa-arrow-right"></i></a>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-<br></br><br></br>
-         <div class="pb-70 pt-50 lightdarkbg">
+            <br></br><br></br>
+            <div class="pb-70 pt-50 lightdarkbg">
                 <div class="container">
                     <div class="row">
-                        
+
                         <div class="col-lg-6">
-                           <img className="imgborderwi" src="/assets/img/lft/whychoo.webp" alt="ICU Nurses" />
+                            <img className="imgborderwi" src="/assets/img/lft/whychoo.webp" alt="ICU Nurses" />
                         </div>
 
                         <div class="col-lg-6 whycaretb pt-50 pb-50">
                             <div class="video-info wow fadeInUp insidep" data-wow-delay=".25s">
                                 <div class="site-heading mb-0">
-                                    <h3 class="site-title">Why Choose CareTAB.ai Services?</h3>                                  
+                                    <h3 class="site-title">Why Choose CareTAB.ai Services?</h3>
                                 </div>
-                                <div class="feature-content">                                        
-                                        <ul class="listicon">
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Convenient LFT test at home with doorstep sample collection. </p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Certified laboratories and accurate diagnostic testing.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Experienced and trained sample collection professionals.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Safe, hygienic, and patient-friendly procedures.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Fast report delivery for timely medical decisions.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>No travel, waiting rooms, or clinic visits required.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Suitable for seniors, working professionals, and homebound patients.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Easy appointment scheduling across Delhi NCR.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Transparent pricing with no hidden charges.</p>
-                                            </li>
-                                            <li>
-                                                <img src="/assets/img/icon/listicon.png" />
-                                                <p>Trusted home healthcare and diagnostic services.</p>
-                                            </li>                                                                                                                                                        
-                                        </ul>
-                                    </div>
+                                <div class="feature-content">
+                                    <ul class="listicon">
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Convenient LFT test at home with doorstep sample collection. </p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Certified laboratories and accurate diagnostic testing.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Experienced and trained sample collection professionals.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Safe, hygienic, and patient-friendly procedures.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Fast report delivery for timely medical decisions.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>No travel, waiting rooms, or clinic visits required.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Suitable for seniors, working professionals, and homebound patients.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Easy appointment scheduling across Delhi NCR.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Transparent pricing with no hidden charges.</p>
+                                        </li>
+                                        <li>
+                                            <img src="/assets/img/icon/listicon.png" />
+                                            <p>Trusted home healthcare and diagnostic services.</p>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-        {/* <!-- faq area --> */}
-        <div class="faq-area pt-100 pb-80">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
-                            <div class="site-heading mb-3">
-                                <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
-                                <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
-                            </div>                            
+            {/* <!-- faq area --> */}
+            <div class="faq-area pt-100 pb-80">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="faq-content wow fadeInUp text-center" data-wow-delay=".25s">
+                                <div class="site-heading mb-3">
+                                    <span class="site-title-tagline"><i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs</span>
+                                    <h2 class="site-title my-3 pb-20">Frequently Asked <span>Questions</span> (FAQs)</h2>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="col-lg-12">
-                        <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingOne">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                                        <span><i class="far fa-question"></i></span> What is an LFT at home service? 
-                                    </button>
-                                </h2>
-                                <div id="collapseOne" class="accordion-collapse collapse show"
-                                    aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                       LFT at home is a diagnostic service where blood samples are collected from your residence and tested to evaluate liver health and function. 
-                                    </div>
-                                </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingThree">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseThree" aria-expanded="false"
-                                        aria-controls="collapseThree">
-                                        <span><i class="far fa-question"></i></span> What does a liver function test at home measure?
-                                    </button>
-                                </h2>
-                                <div id="collapseThree" class="accordion-collapse collapse"
-                                    aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            The test measures liver enzymes, proteins, bilirubin, and other markers that help assess liver performance and detect abnormalities. 
-                                        </p>
+                        <div class="col-lg-12">
+                            <div class="accordion wow fadeInRight" data-wow-delay=".25s" id="accordionExample">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingOne">
+                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                            <span><i class="far fa-question"></i></span> What is an LFT at home service?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseOne" class="accordion-collapse collapse show"
+                                        aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            LFT at home is a diagnostic service where blood samples are collected from your residence and tested to evaluate liver health and function.
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingTwo">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
-                                        <span><i class="far fa-question"></i></span> Who should undergo an at-home liver test? 
-                                    </button>
-                                </h2>
-                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Individuals with liver disease symptoms, fatty liver, hepatitis, alcohol-related liver concerns, or those undergoing routine health screenings may benefit from testing.
-                                        </p>                                       
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingThree">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseThree" aria-expanded="false"
+                                            aria-controls="collapseThree">
+                                            <span><i class="far fa-question"></i></span> What does a liver function test at home measure?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseThree" class="accordion-collapse collapse"
+                                        aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                The test measures liver enzymes, proteins, bilirubin, and other markers that help assess liver performance and detect abnormalities.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFour">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
-                                        <span><i class="far fa-question"></i></span> How should I prepare for a liver test at home?
-                                    </button>
-                                </h2>
-                                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Your doctor may recommend fasting before the test depending on your medical condition and the specific investigations ordered. 
-                                        </p>                                       
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingTwo">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                            <span><i class="far fa-question"></i></span> Who should undergo an at-home liver test?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Individuals with liver disease symptoms, fatty liver, hepatitis, alcohol-related liver concerns, or those undergoing routine health screenings may benefit from testing.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
+
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFour">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                            <span><i class="far fa-question"></i></span> How should I prepare for a liver test at home?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Your doctor may recommend fasting before the test depending on your medical condition and the specific investigations ordered.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="headingFive">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                            data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                                            <span><i class="far fa-question"></i></span> How soon will I receive my LFT test at home reports?
+                                        </button>
+                                    </h2>
+                                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive"
+                                        data-bs-parent="#accordionExample">
+                                        <div class="accordion-body">
+                                            <p>
+                                                Most reports are delivered digitally within the laboratory's standard reporting timeline, allowing quick access to results.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
                             </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingFive">
-                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                        data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
-                                        <span><i class="far fa-question"></i></span> How soon will I receive my LFT test at home reports?
-                                    </button>
-                                </h2>
-                                <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive"
-                                    data-bs-parent="#accordionExample">
-                                    <div class="accordion-body">
-                                        <p>
-                                            Most reports are delivered digitally within the laboratory's standard reporting timeline, allowing quick access to results. 
-                                        </p>                                       
-                                    </div>
-                                </div>
-                            </div>                           
-                    
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-        {/* <!-- faq area end --> */}
+            {/* <!-- faq area end --> */}
 
 
 

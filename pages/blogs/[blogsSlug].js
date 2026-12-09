@@ -15,13 +15,16 @@ export async function getServerSideProps(context) {
 
     const [postRes, recentRes, catedata] = await Promise.all([
       fetch(
-        `https://admin.caretab.ai/wp-json/wp/v2/posts?slug=${posturl}&_embed`
+        `https://admin.caretab.ai/wp-json/wp/v2/posts?slug=${posturl}&_embed&_=${Date.now()}`,
+        { cache: "no-store" }
       ),
       fetch(
-        "https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&categories_exclude=845454545454545&per_page=6"
+        "https://admin.caretab.ai/wp-json/wp/v2/posts?_embed&categories_exclude=845454545454545&per_page=6",
+        { cache: "no-store" }
       ),
       fetch(
-        "https://admin.caretab.ai/wp-json/wp/v2/categories"
+        "https://admin.caretab.ai/wp-json/wp/v2/categories",
+        { cache: "no-store" }
       ),
     ])
 
@@ -56,7 +59,11 @@ export async function getServerSideProps(context) {
 ========================= */
 const SingleBlog = ({ posts, posts5, cat }) => {
 
-  console.log("posts data", posts);
+  // console.log("single blog posts data", posts);
+
+  const faqs = Array.isArray(posts?.caretab_faqs) ? posts.caretab_faqs : []
+
+  // console.log("single blog faqs data", faqs);
 
   useEffect(() => {
     document.body.classList.add("headerbodyc");
@@ -104,6 +111,17 @@ const SingleBlog = ({ posts, posts5, cat }) => {
       }
     ]
   };
+
+  if (faqs.length) {
+    schema["@graph"].push({
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
+    })
+  }
 
   return (
     <>
@@ -182,6 +200,50 @@ const SingleBlog = ({ posts, posts5, cat }) => {
 
                   </div>
                 </div>
+
+                {/* FAQ Section */}
+                {faqs.length > 0 && (
+                  <div className="faq-area pt-50 pb-30">
+                    <div className="site-heading mb-3 ">
+                      {/* <span className="site-title-tagline">
+                        <i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs
+                      </span> */}
+                      <h2 className="site-title my-3 pb-20">
+                        Frequently Asked <span>Questions</span> (FAQs)
+                      </h2>
+                    </div>
+
+                    <div className="accordion" id="blogFaqAccordion">
+                      {faqs.map((faq, i) => (
+                        <div className="accordion-item" key={i}>
+                          <h2 className="accordion-header" id={`blogFaqHeading${i}`}>
+                            <button
+                              className={`accordion-button ${i === 0 ? "" : "collapsed"}`}
+                              type="button"
+                              data-bs-toggle="collapse"
+                              data-bs-target={`#blogFaqCollapse${i}`}
+                              aria-expanded={i === 0 ? "true" : "false"}
+                              aria-controls={`blogFaqCollapse${i}`}
+                            >
+                              <span><i className="far fa-question"></i></span> {faq.question}
+                            </button>
+                          </h2>
+                          <div
+                            id={`blogFaqCollapse${i}`}
+                            className={`accordion-collapse collapse ${i === 0 ? "show" : ""}`}
+                            aria-labelledby={`blogFaqHeading${i}`}
+                            data-bs-parent="#blogFaqAccordion"
+                          >
+                            <div
+                              className="accordion-body"
+                              dangerouslySetInnerHTML={{ __html: faq.answer }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
               <div class="col-lg-4">
                 <aside class="blog-sidebar">
@@ -214,6 +276,8 @@ const SingleBlog = ({ posts, posts5, cat }) => {
                       </div>
                     ))}
                   </div>
+
+
 
 
                   <div class="widget social">
