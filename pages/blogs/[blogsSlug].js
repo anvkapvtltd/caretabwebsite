@@ -209,7 +209,7 @@ const SingleBlog = ({ posts, posts5, cat }) => {
                         <i><img className="brandiconw" src="/assets/img/icon/brandicon.png" alt="" /></i> FAQs
                       </span> */}
                       <h2 className=" my-3 pb-20">
-                        FAQ
+                        FAQs
                       </h2>
                     </div>
 
