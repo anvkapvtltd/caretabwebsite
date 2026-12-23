@@ -1,10 +1,14 @@
+import React from 'react'
 import Layout from '../components/Layout/Layout'
 import '../styles/globals.css'
 import Script from 'next/script'
 
 function MyApp({ Component, pageProps }) {
+  // Landing pages (jaise /nri-parent-care) apna header/footer khud dikhate hain
+  const PageLayout = Component.hideLayout ? React.Fragment : Layout
+
   return (
-    <Layout>
+    <PageLayout>
       <Component {...pageProps} />
       <Script
         id="meta-pixel"
@@ -49,7 +53,7 @@ function MyApp({ Component, pageProps }) {
           `,
         }}
       />
-    </Layout>
+    </PageLayout>
   )
 }
 

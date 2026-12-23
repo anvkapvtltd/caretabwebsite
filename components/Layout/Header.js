@@ -34,6 +34,10 @@ export default function Header() {
                                 <img src="/assets/img/logo/logo.png" alt="logo" />
                             </a>
                             <div class="mobile-menu-right">
+                                {/* Mobile: NRI landing page button (desktop wala button .nav-right me chhup jaata hai) */}
+                                <a href="/nri-parent-care" target="_blank" rel="noopener noreferrer" class="nri-mobile-btn">
+                                    <i class="fas fa-globe-asia"></i> NRI Care
+                                </a>
                                 {/* <div class="mobile-menu-btn">
                             <button type="button" class="nav-right-link search-box-outer"><i
                                     class="far fa-search"></i></button>
@@ -101,6 +105,7 @@ export default function Header() {
                                         <li class="nav-item"><a class="nav-link" href="/#about-us">About</a></li>
                                         <li class="nav-item"><a class="nav-link" href="/blogs">Blogs</a></li>
                                         <li class="nav-item"><a class="nav-link" href="/contact-us">Contact Us</a></li>
+                                        <li class="nav-item d-lg-none"><a class="nav-link nri-menu-link" href="/nri-parent-care" target="_blank" rel="noopener noreferrer">NRI Parent Care <i class="fas fa-arrow-up-right-from-square"></i></a></li>
                                     </ul>
 
                                     <div class="nav-right">
@@ -108,6 +113,11 @@ export default function Header() {
                                     <button type="button" class="nav-right-link search-box-outer"><i
                                             class="far fa-search"></i></button>
                                 </div> */}
+                                        <div class="nav-btn">
+                                            {/* NRI landing page - new tab me khulta hai */}
+                                            <a href="/nri-parent-care" target="_blank" rel="noopener noreferrer" class="theme-btn nri-header-btn">NRI Parent Care<i
+                                                class="fas fa-globe-asia"></i></a>
+                                        </div>
                                         <div class="nav-btn">
                                             <a href="tel:+91-7891-444-333" class="theme-btn">Let's Talk<i
                                                 class="fas fa-arrow-right"></i></a>

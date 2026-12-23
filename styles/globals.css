@@ -177,3 +177,33 @@ a {
 .blog-content li p {
   margin: 0 !important;
 }
+/* Header: NRI Parent Care button (landing page new tab me khulta hai) */
+.nav-btn .nri-header-btn {
+  background: #008dd2;
+  margin-right: 10px;
+}
+@media (max-width: 991px) {
+  .nav-btn .nri-header-btn { margin: 0 0 10px; }
+}
+
+/* Header (mobile): NRI Parent Care button - hamburger ke bagal me */
+.navbar .mobile-menu-right .nri-mobile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #008dd2;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 9px 14px;
+  border-radius: 50px;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 141, 210, .35);
+}
+.navbar .mobile-menu-right .nri-mobile-btn:hover { background: #e31e24; color: #fff; }
+.navbar .nri-menu-link { color: #008dd2 !important; font-weight: 700; }
+.navbar .nri-menu-link i { font-size: 12px; margin-left: 4px; }
+@media (max-width: 360px) {
+  .navbar .mobile-menu-right .nri-mobile-btn { padding: 8px 10px; font-size: 12px; }
+}
